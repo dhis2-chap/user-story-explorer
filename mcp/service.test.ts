@@ -16,14 +16,14 @@ const files: Record<string, string> = {
 const catalog = buildCatalog(files, metadata);
 const snapshot = { catalog, files, blobs: Object.fromEntries(Object.keys(files).map((file) => [file, 'b'.repeat(40)])) };
 const draft = { domain: 'modeling' as const, story: { id: 'new-story', reader: 'analyst', goal: 'find the next report', status: 'planned' as const } };
-function fixture(writesEnabled = false) {
+function fixture(writesEnabled = false, now = Date.now) {
   const writes: unknown[] = [];
   let current = snapshot;
   const repo = {
     load: async () => current,
     createProposal: async (input: unknown) => { writes.push(input); return { url: `https://github.com/${REPOSITORY}/pull/1`, number: 1, branch: 'test-branch' }; },
   };
-  return { service: new StoryService(repo, catalog, writesEnabled), writes, setSnapshot: (next: typeof snapshot) => { current = next; } };
+  return { service: new StoryService(repo, catalog, writesEnabled, now), writes, setSnapshot: (next: typeof snapshot) => { current = next; } };
 }
 
 test('search combines all words and explicit filters; searches Jira and outcomes', () => {
@@ -76,6 +76,16 @@ test('source changes invalidate an earlier preview and never write', async () =>
   assert.ok('previewToken' in preview);
   setSnapshot({ ...snapshot, catalog: { ...catalog, metadata: { ...metadata, commit: 'c'.repeat(40) } } });
   await assert.rejects(service.create({ ...draft, createPullRequest: true, previewToken: preview.previewToken }), /main must be unchanged/);
+  assert.equal(writes.length, 0);
+});
+
+test('expired previews cannot authorize a GitHub write', async () => {
+  let time = 0;
+  const { service, writes } = fixture(true, () => time);
+  const preview = await service.create(draft);
+  assert.ok('previewToken' in preview);
+  time = 15 * 60_000 + 1;
+  await assert.rejects(service.create({ ...draft, createPullRequest: true, previewToken: preview.previewToken }), /unexpired preview/);
   assert.equal(writes.length, 0);
 });
 
