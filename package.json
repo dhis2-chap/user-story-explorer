@@ -16,6 +16,8 @@
     "mcp": "tsx mcp/server.ts"
   },
   "dependencies": {
+    "@dhis2/ui-constants": "^10.23.0",
+    "@fontsource-variable/inter": "^5.3.1",
     "@modelcontextprotocol/server": "^2.5.0",
     "@phosphor-icons/react": "^2.1.10",
     "next": "16.4.6",

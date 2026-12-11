@@ -60,8 +60,10 @@ rebuilding. The MCP uses the same parser and schema, with its own live reads.
 ## Stack and repository choice
 
 The core follows [Devotta's app-template](https://github.com/dev-otta/app-template):
-Next.js 16.4.6, React 19.3.1, TypeScript, Tailwind 4 and Phosphor icons. This is a
-small standalone application, not a copy of the entire monorepo. Native controls
+Next.js 16.4.6, React 19.3.1, TypeScript, Tailwind 4 and Phosphor icons. The visual
+design follows Chap learning material and Chap Blocks, with the Chap mark, Inter,
+and published DHIS2 colour and spacing tokens. See [design references](docs/design.md).
+This is a small standalone application, not a copy of the entire monorepo. Native controls
 and dialogs cover the current interactions. It has no database or tRPC service.
 The companion MCP uses the official TypeScript SDK v2.
 

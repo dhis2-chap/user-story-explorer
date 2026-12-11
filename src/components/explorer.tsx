@@ -15,11 +15,8 @@ import {
   CaretLeft,
   CaretRight,
   Code,
-  Stack,
   ArrowSquareOut,
-  FunnelSimple,
   Info,
-  CirclesThreePlus,
 } from "@phosphor-icons/react";
 import type { Catalog, Story, Reader } from "@/data/types";
 import {
@@ -109,59 +106,75 @@ function Modal({
   );
 }
 
-function StoryCard({
-  story,
-  reader,
+function StoryTable({
+  stories,
+  readers,
   onOpen,
 }: {
-  story: Story;
-  reader: Reader;
-  onOpen: () => void;
+  stories: Story[];
+  readers: Record<string, Reader>;
+  onOpen: (story: Story) => void;
 }) {
   return (
-    <button
-      className={`story-card domain-${story.domain}`}
-      onClick={onOpen}
-      aria-label={`Read story: ${story.goal}`}
-      aria-describedby={`standing-${story.id}`}
+    <div
+      className="story-table-wrap"
+      role="region"
+      aria-label="User stories"
+      tabIndex={0}
     >
-      <span className="sr-only" id={`standing-${story.id}`}>
-        {reader.name}. {story.status}. {story.need} need. {story.importance}{" "}
-        importance.
-      </span>
-      <div className="card-top">
-        <span className="domain-label">{domains[story.domain]}</span>
-        {story.importance === "primary" && (
-          <span className="primary-label">Primary</span>
-        )}
-      </div>
-      <span className="card-reader">
-        As{" "}
-        {reader.name === "Analyst" ||
-        reader.name === "Implementer" ||
-        reader.name === "Experienced modeller" ||
-        reader.name === "Alert reviewer"
-          ? "an"
-          : "a"}{" "}
-        {reader.name.toLowerCase()}
-      </span>
-      <h3>
-        <RichText text={`I want to ${story.goal}`} />
-      </h3>
-      <div className="card-bottom">
-        <Badge value={story.status} />
-        <span className={`need-label ${story.need}`}>
-          {story.need === "observed" ? "Observed need" : "Plausible need"}
-        </span>
-        <span
-          className="outcome-count"
-          title={`${story.done_when.length} outcomes`}
-        >
-          <CheckSquare size={15} />
-          {story.done_when.length}
-        </span>
-      </div>
-    </button>
+      <table className="story-table">
+        <caption className="sr-only">
+          User stories with reader, status, need, importance and number of
+          outcomes. Select a goal to read the full story.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Story</th>
+            <th scope="col">Reader</th>
+            <th scope="col">Status</th>
+            <th scope="col">Need</th>
+            <th scope="col">Importance</th>
+            <th scope="col">Outcomes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stories.map((story) => (
+            <tr key={story.id}>
+              <td data-label="Story">
+                <button
+                  className="story-title"
+                  onClick={() => onOpen(story)}
+                  aria-label={`Read story: ${story.goal}`}
+                >
+                  <RichText text={story.goal} />
+                </button>
+                <div className="story-meta">
+                  <span>{domains[story.domain]}</span>
+                  <code>{story.id}</code>
+                </div>
+              </td>
+              <td data-label="Reader">{readers[story.reader].name}</td>
+              <td data-label="Status">
+                <Badge value={story.status} />
+              </td>
+              <td data-label="Need">
+                <span className="table-label">{story.need}</span>
+              </td>
+              <td data-label="Importance">
+                <span
+                  className={`table-label ${story.importance === "primary" ? "important" : ""}`}
+                >
+                  {story.importance}
+                </span>
+              </td>
+              <td data-label="Outcomes" className="outcomes-cell">
+                {story.done_when.length}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -445,9 +458,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
   const reviewCount = catalog.stories.filter(
     (story) => story.status === "current" && story.importance === "primary",
   ).length;
-  const observedCount = catalog.stories.filter(
-    (story) => story.need === "observed",
-  ).length;
   const reviewActive =
     filters.status === "current" && filters.importance === "primary";
   const hasFilters = !!(
@@ -473,25 +483,49 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
       <a href="#main-content" className="skip-link">
         Skip to stories
       </a>
+      <header className="app-header">
+        <div className="header-brand">
+          <button
+            ref={filterToggleRef}
+            className="button secondary mobile-toggle"
+            aria-label={mobileFilters ? "Close filters" : "Open filters"}
+            aria-expanded={mobileFilters}
+            aria-controls="explorer-navigation"
+            onClick={() => setMobileFilters(!mobileFilters)}
+          >
+            <SlidersHorizontal size={18} />
+          </button>
+          <a href="https://chap-sandbox.dhis2.org/" className="chap-home">
+            <img
+              className="chap-mark"
+              src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/chap-icon.svg`}
+              alt=""
+              width={36}
+              height={28}
+            />
+            <strong>Chap</strong>
+          </a>
+          <span className="app-title">User stories</span>
+        </div>
+        <nav className="header-links" aria-label="Chap resources">
+          <a href="https://chap-sandbox.dhis2.org/learning-material/">
+            Learning material
+          </a>
+          <a href="https://chap-sandbox.dhis2.org/blocks/">Blocks</a>
+        </nav>
+        <div className="header-actions">
+          <button className="button secondary" onClick={() => setInfo("mcp")}>
+            <Code size={18} />
+            MCP setup
+          </button>
+        </div>
+      </header>
       <aside
         ref={sidebarRef}
         id="explorer-navigation"
         className={`sidebar ${mobileFilters ? "mobile-open" : ""}`}
         aria-label="Explore stories"
       >
-        <a
-          className="brand"
-          href="https://chap-sandbox.dhis2.org"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <span className="brand-mark">
-            <CirclesThreePlus size={26} weight="fill" />
-          </span>
-          <span>
-            Chap <span className="brand-sub">/ explore</span>
-          </span>
-        </a>
         <button
           className="mobile-close icon-button"
           onClick={() => {
@@ -503,7 +537,7 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           <X size={22} />
         </button>
         <div className="sidebar-section">
-          <span className="nav-caption">WORKSPACE</span>
+          <span className="nav-caption">User stories</span>
           <button
             className={`nav-item ${!hasFilters && filters.view === "stories" ? "active" : ""}`}
             onClick={reset}
@@ -533,7 +567,7 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           </button>
         </div>
         <div className="sidebar-section">
-          <span className="nav-caption">DOMAINS</span>
+          <span className="nav-caption">Domain</span>
           {Object.entries(domains).map(([key, label]) => (
             <button
               key={key}
@@ -542,7 +576,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
                 update({ domain: filters.domain === key ? "" : key, story: "" })
               }
             >
-              <span className={`domain-dot domain-${key}`} />
               {label}
               <span className="count">
                 {catalog.stories.filter((story) => story.domain === key).length}
@@ -551,9 +584,7 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           ))}
         </div>
         <div className="sidebar-section reader-nav">
-          <span className="nav-caption">
-            READERS <span>{catalog.readers.length}</span>
-          </span>
+          <span className="nav-caption">Reader</span>
           {catalog.readers.map((reader) => (
             <button
               key={reader.key}
@@ -565,13 +596,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
                 })
               }
             >
-              <span className="reader-initial">
-                {reader.name
-                  .split(" ")
-                  .map((word) => word[0])
-                  .slice(0, 2)
-                  .join("")}
-              </span>
               <span className="reader-name">{reader.name}</span>
               <span className="count">
                 {
@@ -583,99 +607,38 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           ))}
         </div>
         <div className="sidebar-bottom">
-          <button className="agent-button" onClick={() => setInfo("mcp")}>
-            <Code size={22} />
-            <span>
-              Connect an agent<small>Explore with MCP</small>
-            </span>
-            <span className="new-label">NEW</span>
-          </button>
           <a href={repo} target="_blank" rel="noreferrer">
-            <GithubLogo size={17} />
-            Source repository
-            <ArrowSquareOut size={14} />
+            Source repository <ArrowSquareOut size={14} />
           </a>
+          <button onClick={() => setInfo("source")}>About these stories</button>
         </div>
       </aside>
       <div className="workspace">
-        <header className="topbar">
-          <div>
-            <button
-              ref={filterToggleRef}
-              className="icon-button mobile-toggle"
-              aria-label={mobileFilters ? "Close filters" : "Open filters"}
-              aria-expanded={mobileFilters}
-              aria-controls="explorer-navigation"
-              onClick={() => setMobileFilters(!mobileFilters)}
-            >
-              <SlidersHorizontal size={20} />
-            </button>
-            <span className="breadcrumb">Chap Sandbox</span>
-            <span className="slash">/</span>
-            <strong>User stories</strong>
-          </div>
-          <div className="topbar-actions">
-            <button className="button text" onClick={() => setInfo("source")}>
-              <span className="source-indicator" />
-              YAML source
-              <Info size={15} />
-            </button>
-            <button className="button secondary" onClick={share}>
-              <LinkSimple size={17} />
-              {shareStatus}
-            </button>
-          </div>
-        </header>
         <main id="main-content">
           <section className="page-intro">
             <div>
-              <div className="eyebrow">PEOPLE. NEEDS. OUTCOMES.</div>
               <h1>User stories</h1>
               <p>
-                A shared view of who we build for, and what they need to
-                succeed.
+                Browse the goals and needs of people using Chap and the climate
+                data tools.
               </p>
             </div>
-            <button
-              className="button primary"
-              disabled={!filtered.length}
-              onClick={() => {
-                setPresent(true);
-                update({ story: filtered[0].id });
-              }}
-            >
-              <Presentation size={19} />
-              Present stories
-            </button>
-          </section>
-          <section className="stats" aria-label="Catalog overview">
-            <div>
-              <span className="stat-icon">
-                <BookOpen size={21} />
-              </span>
-              <strong>{catalog.stories.length}</strong>
-              <span>user stories</span>
-            </div>
-            <div>
-              <span className="stat-icon">
-                <UsersThree size={22} />
-              </span>
-              <strong>{catalog.readers.length}</strong>
-              <span>reader groups</span>
-            </div>
-            <div>
-              <span className="stat-icon">
-                <CheckSquare size={22} />
-              </span>
-              <strong>{reviewCount}</strong>
-              <span>in docs review scope</span>
-            </div>
-            <div>
-              <span className="stat-icon">
-                <Stack size={22} />
-              </span>
-              <strong>{observedCount}</strong>
-              <span>observed needs</span>
+            <div className="page-actions">
+              <button className="button secondary" onClick={share}>
+                <LinkSimple size={16} />
+                {shareStatus}
+              </button>
+              <button
+                className="button primary"
+                disabled={!filtered.length}
+                onClick={() => {
+                  setPresent(true);
+                  update({ story: filtered[0].id });
+                }}
+              >
+                <Presentation size={18} />
+                Present stories
+              </button>
             </div>
           </section>
           <div className="view-bar">
@@ -697,36 +660,37 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
                 Reader map
               </button>
             </div>
-            <span className="quiet-text">
-              One source of truth. Many ways to explore.
-            </span>
           </div>
           <section className="filters" aria-label="Story filters">
-            <label className="search">
-              <MagnifyingGlass size={21} />
-              <input
-                aria-label="Search stories"
-                placeholder="Search goals, readers, outcomes…"
-                value={filters.q}
-                onChange={(event) =>
-                  update({ q: event.target.value, story: "" }, true)
-                }
-              />
-              {filters.q && (
-                <button
-                  className="icon-button"
-                  aria-label="Clear search"
-                  onClick={() => update({ q: "" })}
-                >
-                  <X size={16} />
-                </button>
-              )}
+            <label className="search-field">
+              <span className="field-label">Search</span>
+              <span className="search">
+                <MagnifyingGlass size={21} />
+                <input
+                  aria-label="Search stories"
+                  placeholder="Search goals, readers, outcomes…"
+                  value={filters.q}
+                  onChange={(event) =>
+                    update({ q: event.target.value, story: "" }, true)
+                  }
+                />
+                {filters.q && (
+                  <button
+                    className="icon-button"
+                    aria-label="Clear search"
+                    onClick={() => update({ q: "" })}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </span>
             </label>
             <div className="select-filters">
-              <FunnelSimple size={19} className="filter-icon" />
               {(["status", "need", "importance"] as const).map((key) => (
                 <label key={key} className="select-wrap">
-                  <span className="sr-only">{key}</span>
+                  <span className="field-label">
+                    {key[0].toUpperCase() + key.slice(1)}
+                  </span>
                   <select
                     aria-label={`Filter by ${key}`}
                     value={filters[key]}
@@ -739,7 +703,7 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
                         ? "All statuses"
                         : key === "need"
                           ? "All needs"
-                          : "All priorities"}
+                          : "All importance levels"}
                     </option>
                     {(key === "status"
                       ? ["current", "planned", "proposed"]
@@ -768,13 +732,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           )}
           {selectedReader && (
             <div className="reader-context">
-              <span className="reader-initial large">
-                {selectedReader.name
-                  .split(" ")
-                  .map((word) => word[0])
-                  .slice(0, 2)
-                  .join("")}
-              </span>
               <div>
                 <h2>{selectedReader.name}</h2>
                 <p>{selectedReader.description}</p>
@@ -791,11 +748,7 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           <div className="results-heading">
             <h2 aria-live="polite">
               {filtered.length} {filtered.length === 1 ? "story" : "stories"}
-              <span>
-                {hasFilters
-                  ? ` of ${catalog.stories.length}`
-                  : " across the Chap ecosystem"}
-              </span>
+              <span>{hasFilters ? ` of ${catalog.stories.length}` : ""}</span>
             </h2>
             <div>
               {filters.domain && (
@@ -825,19 +778,14 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
               </button>
             </div>
           ) : filters.view === "stories" ? (
-            <div className="story-grid">
-              {filtered.map((story) => (
-                <StoryCard
-                  key={story.id}
-                  story={story}
-                  reader={readerMap[story.reader]}
-                  onOpen={() => {
-                    setPresent(false);
-                    update({ story: story.id });
-                  }}
-                />
-              ))}
-            </div>
+            <StoryTable
+              stories={filtered}
+              readers={readerMap}
+              onOpen={(story) => {
+                setPresent(false);
+                update({ story: story.id });
+              }}
+            />
           ) : (
             <div className="matrix-wrap">
               <table className="reader-matrix">
@@ -850,7 +798,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
                     <th scope="col">Reader</th>
                     {Object.entries(domains).map(([key, label]) => (
                       <th scope="col" key={key}>
-                        <span className={`domain-dot domain-${key}`} />
                         {label}
                       </th>
                     ))}
@@ -961,7 +908,7 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           <div className="modal-symbol">
             <GithubLogo size={28} />
           </div>
-          <h2>One shared source</h2>
+          <h2>About these stories</h2>
           <p>
             The explorer reads the YAML in{" "}
             <strong>dhis2-chap/user-stories</strong>. The original files stay
@@ -1013,7 +960,7 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           <div className="modal-symbol">
             <Code size={28} />
           </div>
-          <h2>Explore with your agent</h2>
+          <h2>MCP connection</h2>
           <p>
             The companion MCP server lets an agent search stories, read
             outcomes, browse readers, and prepare a new story.

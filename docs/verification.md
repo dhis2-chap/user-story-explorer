@@ -7,7 +7,7 @@ Verified locally on 11 December 2026 against public story commit
 
 - TypeScript check passed.
 - Next.js production static export passed at both the root path and the
-  `/user-stories` base path. Sandbox output is about 1.1 MB uncompressed.
+  `/user-stories` base path.
 - Served the actual exported output from a local directory under
   `/user-stories/`; the query-based deep link and all eight referenced assets
   returned HTTP 200.
@@ -20,6 +20,18 @@ Verified locally on 11 December 2026 against public story commit
   expanded navigation and restores focus. No browser console errors were seen.
 - Reviewed core reader/need/status contrast and accessible card descriptions.
   This is a focused accessibility check, not a full conformance audit.
+
+## Chap styling update
+
+- Compared the live Chap learning-material and Blocks pages and their committed
+  stylesheets, then reused the Chap mark, header, palette and Inter typography.
+- Switched the story list to a labelled table with stacked rows on phones.
+  DHIS2 colour and spacing tokens come from `@dhis2/ui-constants`.
+- Rechecked search, story details, presentation, reader map and the 18-story docs-review scope.
+  Checked the updated layout at 1440 px and 390 px; the phone layout had no
+  document overflow, and selecting a mobile filter closed the navigation and
+  returned focus to its toggle.
+- TypeScript and the production export under `/user-stories` passed again.
 
 ## Data and MCP
 
