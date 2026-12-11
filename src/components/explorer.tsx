@@ -543,12 +543,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           </a>
           <span className="app-title">User stories</span>
         </div>
-        <nav className="header-links" aria-label="Chap resources">
-          <a href="https://chap-sandbox.dhis2.org/learning-material/">
-            Learning material
-          </a>
-          <a href="https://chap-sandbox.dhis2.org/blocks/">Blocks</a>
-        </nav>
       </header>
       <aside
         ref={sidebarRef}

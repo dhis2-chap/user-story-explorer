@@ -1,4 +1,4 @@
-# Prototype verification
+# Verification
 
 Verified locally on 11 December 2026 against public story commit
 `30d3c46e6a8778761a9ad39f47bab8beaa724a9d`.
@@ -26,16 +26,19 @@ Verified locally on 11 December 2026 against public story commit
   fetching all YAML at one SHA, atomic publication, failed validation preserving
   the prior snapshot, and revisiting an archived revision.
 - A live upstream check confirmed the bundled SHA matches `user-stories/main`.
-- Both refresh workflows pass actionlint. A mocked dispatch verifies target
-  repository and default-branch handling; no real cross-repository dispatch ran.
+- Workflow syntax passes actionlint. A regression test simulates a new upstream
+  main revision with a new reader and story, then verifies sync and explorer search.
+- The immediate source dispatch template remains optional and has not been installed
+  or exercised against the source repository.
 
-## Boundaries
+## Publishing checks
 
-- No remote application repository or Sandbox deployment has been provisioned.
-- The push trigger and daily fallback are prepared locally. They require the
-  repository variable, scoped dispatch token and refresh enable flag documented
-  in [refresh.md](refresh.md).
-- A refresh creates a validated snapshot proposal; merge/build/deployment still
-  precede any change to a published page.
-- The original story YAML is unchanged. Its only addition is a small notification
-  workflow for relevant pushes to main.
+The publishing workflow checks the public deployment manifest after each deploy,
+including both the app and source commits. Scheduled runs compare that manifest
+with current upstream main and skip unchanged builds. New source stories are
+covered by the sync regression test without adding dummy stories to the public
+source repository.
+
+Live deployment and browser verification are recorded in the GitHub Actions run
+linked by the site's `deployment.json`. The source repository remains unchanged;
+source write access is not available to install the optional immediate trigger.

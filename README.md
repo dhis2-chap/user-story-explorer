@@ -2,8 +2,9 @@
 
 A standalone viewer for the public YAML in
 [dhis2-chap/user-stories](https://github.com/dhis2-chap/user-stories).
-This prototype lives separately from the source repository. No changes to that
-repository are needed to build, browse, or search the stories.
+The app lives in [dhis2-chap/user-story-explorer](https://github.com/dhis2-chap/user-story-explorer)
+and is published at [Chap sandbox / User stories](https://chap-sandbox.dhis2.org/user-stories/).
+No changes to the source repository are needed to build, browse, or refresh the stories.
 
 ## Try it
 
@@ -47,9 +48,11 @@ revision. It is a build-time snapshot; a fresh website requires syncing and
 rebuilding.
 Unchanged commits produce no file or timestamp changes.
 
-[Refresh workflows and activation](docs/refresh.md) cover upstream push
-notifications, a daily fallback, validated snapshot PRs and the subsequent build
-and deployment. These workflows are prepared locally, not activated on GitHub.
+The [publishing workflow](.github/workflows/refresh-stories.yml) syncs, validates,
+builds and deploys automatically on app pushes to `main`. It also checks upstream
+`main` every 15 minutes and publishes changed stories without a snapshot PR.
+GitHub can delay scheduled runs; Actions **Run workflow** forces a refresh.
+See [refresh behavior](docs/refresh.md) for details and the optional immediate push trigger.
 
 ## Stack and repository choice
 
@@ -60,8 +63,7 @@ and published DHIS2 colour and spacing tokens. See [design references](docs/desi
 This is a small standalone application, not a copy of the entire monorepo. Native controls
 and dialogs cover the current interactions. It has no database or tRPC service.
 
-Recommend a separate repository, provisionally `dhis2-chap/user-story-explorer`.
-The story repository remains minimal and canonical; the application owns its
+The story repository remains minimal and canonical; this application owns its
 dependencies, UI, data adapters and deployment. A separate repo has its own
 maintenance cost, but avoids coupling content changes to a framework release.
 The existing HTML editor can remain where it is.
@@ -72,15 +74,17 @@ The existing HTML editor can remain where it is.
 pnpm test
 pnpm typecheck
 pnpm build
-# Build for the proposed Sandbox location:
+# Build for the Sandbox location:
 NEXT_PUBLIC_BASE_PATH=/user-stories pnpm build
 ```
 
 Static output is in `out/`. Query-string state needs no server-side router.
-The supplied CI workflow builds and uploads a Sandbox-ready artifact. It does
-not publish or provision any infrastructure.
+Branch and pull-request CI builds a Sandbox-ready artifact. The publishing
+workflow deploys only from `main`, after sync, tests, type checking and build pass.
+Each build archives its exact source snapshot and exposes `deployment.json` with
+the app commit, source commit and Actions run URL.
 
-See [hosting investigation](docs/hosting.md) for the concrete Sandbox setup.
+See [hosting configuration](docs/hosting.md) for the Sandbox setup.
 
 ## Source attribution
 

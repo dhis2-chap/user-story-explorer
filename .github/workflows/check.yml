@@ -2,6 +2,7 @@ name: Check and build explorer
 
 on:
   push:
+    branches-ignore: [main]
   pull_request:
   workflow_dispatch:
 
@@ -28,3 +29,4 @@ jobs:
         with:
           name: user-story-explorer-sandbox
           path: out/
+          if-no-files-found: error

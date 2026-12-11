@@ -1,31 +1,57 @@
-name: Refresh story snapshot
+name: Publish story explorer
 
 on:
+  push:
+    branches: [main]
   schedule:
-    - cron: "37 5 * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
-# Enable deliberately in the hosted explorer repo; forks and local checkouts do nothing.
 permissions:
   contents: read
 
 concurrency:
-  group: refresh-story-snapshot
+  group: publish-story-explorer
   cancel-in-progress: false
 
 jobs:
-  validate:
-    if: vars.ENABLE_STORY_REFRESH == 'true' && github.ref_name == github.event.repository.default_branch
+  plan:
+    if: github.repository == 'dhis2-chap/user-story-explorer' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
     outputs:
-      changed: ${{ steps.changes.outputs.changed == 'true' && steps.pending.outputs.already-proposed != 'true' }}
-      source_sha: ${{ steps.changes.outputs.source_sha }}
-      base_sha: ${{ steps.changes.outputs.base_sha }}
+      publish: ${{ steps.revisions.outputs.publish }}
+      source_sha: ${{ steps.revisions.outputs.source_sha }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Compare upstream main with the published revision
+        id: revisions
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: source } = await github.rest.repos.getCommit({
+              owner: 'dhis2-chap', repo: 'user-stories', ref: 'main',
+            });
+            if (!/^[a-f0-9]{40}$/.test(source.sha)) throw new Error('Invalid source SHA');
+            core.setOutput('source_sha', source.sha);
+            let current = false;
+            if (context.eventName === 'schedule') {
+              const url = `https://chap-sandbox.dhis2.org/user-stories/deployment.json?run=${context.runId}`;
+              const response = await fetch(url, { signal: AbortSignal.timeout(30000), cache: 'no-store' });
+              if (response.ok) {
+                const deployed = await response.json();
+                current = deployed.appCommit === context.sha && deployed.sourceCommit === source.sha;
+              } else if (response.status !== 404) {
+                throw new Error(`Could not check published revision: HTTP ${response.status}`);
+              }
+            }
+            core.setOutput('publish', !current);
+            core.notice(current ? 'The published app and story revisions are current.' : `Publishing stories from ${source.sha}.`);
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4
@@ -34,99 +60,99 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Fetch and validate one upstream revision
-        run: pnpm sync
-      - name: Detect snapshot changes
-        id: changes
-        shell: bash
-        run: |
-          if git diff --quiet -- src/data/catalog.json; then
-            echo 'changed=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          fi
-          node --input-type=module <<'JS'
-          import { appendFileSync, readFileSync } from 'node:fs';
-          const { metadata } = JSON.parse(readFileSync('src/data/catalog.json', 'utf8'));
-          if (!/^[a-f0-9]{40}$/.test(metadata.commit)) throw new Error('Invalid source SHA');
-          appendFileSync(process.env.GITHUB_OUTPUT, `source_sha=${metadata.commit}\n`);
-          JS
-          echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Avoid updating an open proposal for the same source revision
-        if: steps.changes.outputs.changed == 'true'
-        id: pending
-        uses: actions/github-script@v7
+      - name: Fetch and validate the resolved upstream revision
         env:
-          SOURCE_SHA: ${{ steps.changes.outputs.source_sha }}
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            const { data: pulls } = await github.rest.pulls.list({
-              owner, repo, state: 'open', base: context.payload.repository.default_branch,
-              head: `${owner}:automation/story-snapshot`, per_page: 1,
-            });
-            let alreadyProposed = false;
-            if (pulls.length) {
-              const { data } = await github.rest.repos.getContent({
-                owner, repo, ref: pulls[0].head.sha, path: 'src/data/catalog.json',
-              });
-              if (!Array.isArray(data) && data.type === 'file' && data.encoding === 'base64') {
-                const proposed = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
-                alreadyProposed = proposed.metadata?.repository === 'dhis2-chap/user-stories'
-                  && proposed.metadata?.commit === process.env.SOURCE_SHA;
-              }
-            }
-            core.setOutput('already-proposed', alreadyProposed);
-            if (alreadyProposed) core.notice(`Source revision is already proposed in PR #${pulls[0].number}.`);
-      - name: Test, type-check and build the refreshed snapshot
-        if: steps.changes.outputs.changed == 'true' && steps.pending.outputs.already-proposed != 'true'
-        run: |
-          pnpm test
-          pnpm typecheck
-          pnpm build
+          SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
+        run: pnpm sync --ref "$SOURCE_SHA"
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm build
         env:
           NEXT_PUBLIC_BASE_PATH: /user-stories
-      - name: Pass only validated data to the proposal job
-        if: steps.changes.outputs.changed == 'true' && steps.pending.outputs.already-proposed != 'true'
-        uses: actions/upload-artifact@v4
+      - name: Record the exact app and story revisions
+        env:
+          SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const catalog = JSON.parse(readFileSync('src/data/catalog.json', 'utf8'));
+          if (catalog.metadata.commit !== process.env.SOURCE_SHA) throw new Error('Unexpected catalog revision');
+          const deployment = {
+            appRepository: process.env.GITHUB_REPOSITORY,
+            appCommit: process.env.GITHUB_SHA,
+            sourceRepository: catalog.metadata.repository,
+            sourceCommit: catalog.metadata.commit,
+            stories: catalog.stories.length,
+            readers: catalog.readers.length,
+            builtAt: new Date().toISOString(),
+            workflowRun: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+          };
+          writeFileSync('out/deployment.json', `${JSON.stringify(deployment, null, 2)}\n`);
+          JS
+      - uses: actions/upload-artifact@v4
         with:
-          name: validated-story-snapshot
-          retention-days: 3
+          name: user-story-explorer-sandbox
+          path: out/
           if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: published-story-snapshot
+          if-no-files-found: error
+          retention-days: 14
           path: |
             src/data/catalog.json
-            source-data/${{ steps.changes.outputs.source_sha }}/
+            source-data/${{ needs.plan.outputs.source_sha }}/
 
-  propose:
-    needs: validate
-    if: needs.validate.outputs.changed == 'true'
+  deploy:
+    needs: [plan, build]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
+    environment:
+      name: chap-sandbox
+      url: https://chap-sandbox.dhis2.org/user-stories/
     steps:
-      - uses: actions/checkout@v4
+      - name: Avoid publishing an obsolete app revision
+        id: latest
+        uses: actions/github-script@v7
         with:
-          ref: ${{ needs.validate.outputs.base_sha }}
-          persist-credentials: false
+          script: |
+            const { data: head } = await github.rest.repos.getCommit({ ...context.repo, ref: 'main' });
+            core.setOutput('current', head.sha === context.sha);
+            if (head.sha !== context.sha) core.notice('A newer app push will publish; skipping this obsolete build.');
       - uses: actions/download-artifact@v4
+        if: steps.latest.outputs.current == 'true'
         with:
-          name: validated-story-snapshot
-          path: .
-      # This job installs/runs no application dependencies and only commits data paths.
-      - name: Open or update the snapshot proposal
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
-        with:
-          base: ${{ github.event.repository.default_branch }}
-          branch: automation/story-snapshot
-          add-paths: |
-            src/data/catalog.json
-            source-data/${{ needs.validate.outputs.source_sha }}/
-          commit-message: "Refresh user story snapshot"
-          title: "Refresh user story snapshot"
-          body: |
-            Refreshes the explorer snapshot from [dhis2-chap/user-stories](https://github.com/dhis2-chap/user-stories/commit/${{ needs.validate.outputs.source_sha }}).
-
-            YAML validation, tests, TypeScript and the Sandbox static build passed in the refresh workflow. This changes only the explorer's snapshot and source archive.
-
-            Review the story changes, approve pending CI runs if GitHub requests it, then merge and redeploy the explorer. This workflow does not deploy or edit the source repository.
+          name: user-story-explorer-sandbox
+          path: out
+      # This job runs no application code and has only a directory-restricted SSH key.
+      - name: Publish the validated static build
+        if: steps.latest.outputs.current == 'true'
+        env:
+          SSH_KEY: ${{ secrets.CHAP_SANDBOX_SSH_KEY }}
+        run: |
+          test -n "$SSH_KEY" || { echo '::error::CHAP_SANDBOX_SSH_KEY is missing'; exit 1; }
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo '158.39.75.126 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL3q+49ScHeF+of+0SfLQf7WBmxEPIVraSPCfkfIM8cJ' > ~/.ssh/known_hosts
+          rsync -az --delay-updates --delete-delay --chmod=D755,F644 --info=stats1 \
+            -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes' \
+            out/ deploy@158.39.75.126:/
+      - name: Verify the public deployment
+        if: steps.latest.outputs.current == 'true'
+        env:
+          SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            "https://chap-sandbox.dhis2.org/user-stories/deployment.json?run=$GITHUB_RUN_ID" > deployed.json
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const deployed = JSON.parse(readFileSync('deployed.json', 'utf8'));
+          if (deployed.appCommit !== process.env.GITHUB_SHA || deployed.sourceCommit !== process.env.SOURCE_SHA) {
+            throw new Error('The public deployment does not match this build');
+          }
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `Published ${deployed.stories} stories and ${deployed.readers} readers at https://chap-sandbox.dhis2.org/user-stories/\n\nApp: ${deployed.appCommit}\n\nStories: ${deployed.sourceCommit}\n`);
+          JS

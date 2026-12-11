@@ -13,6 +13,7 @@ import test from "node:test";
 import raw from "../src/data/catalog.json" with { type: "json" };
 import { SOURCE_FILES } from "../src/data/types.ts";
 import { parseCatalog } from "../src/data/catalog.ts";
+import { emptyFilters, filterStories } from "../src/lib/explorer.ts";
 import { parseArguments, syncStories } from "../scripts/sync-stories.ts";
 
 const fixture = parseCatalog(raw);
@@ -169,6 +170,49 @@ test("invalid upstream YAML preserves the last catalog and writes no source arch
     before,
   );
   assert.deepEqual(await readdir(root), ["src"]);
+});
+
+test("a new story and reader merged into main become available to the explorer", async (t) => {
+  const root = await workspace(t);
+  const requested: string[] = [];
+  const addedStory = `
+- id: newly-merged-story
+  reader: newly-added-reader
+  goal: find the latest published stories
+  status: planned
+`;
+  const addedReader = `
+- key: newly-added-reader
+  name: Newly added reader
+  description: Reads the latest stories
+`;
+  const result = await syncStories({
+    root,
+    request: source(nextCommit, requested, {
+      "modeling.yaml": files["modeling.yaml"] + addedStory,
+      "readers.yaml": files["readers.yaml"] + addedReader,
+    }),
+  });
+
+  assert.equal(result.status, "synced");
+  assert.equal(
+    requested[0],
+    "https://api.github.com/repos/dhis2-chap/user-stories/commits/main",
+  );
+  const catalog = parseCatalog(
+    JSON.parse(await readFile(resolve(root, "src/data/catalog.json"), "utf8")),
+  );
+  assert.equal(catalog.stories.length, fixture.stories.length + 1);
+  assert.equal(catalog.readers.length, fixture.readers.length + 1);
+  const matches = filterStories(
+    catalog.stories,
+    { ...emptyFilters, q: "latest published", reader: "newly-added-reader" },
+    Object.fromEntries(catalog.readers.map((reader) => [reader.key, reader.name])),
+  );
+  assert.deepEqual(matches.map((story) => story.id), ["newly-merged-story"]);
+  assert.equal(matches[0].source.file, "modeling.yaml");
+  assert.ok(matches[0].source.url.includes(`/blob/${nextCommit}/modeling.yaml#L`));
+  assert.equal(catalog.metadata.ref, "main");
 });
 
 test("revisiting an archived revision preserves original source metadata", async (t) => {
