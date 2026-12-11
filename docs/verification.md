@@ -39,6 +39,15 @@ with current upstream main and skip unchanged builds. New source stories are
 covered by the sync regression test without adding dummy stories to the public
 source repository.
 
-Live deployment and browser verification are recorded in the GitHub Actions run
-linked by the site's `deployment.json`. The source repository remains unchanged;
-source write access is not available to install the optional immediate trigger.
+The first real `main` push deployed successfully in
+[Actions run 48795092427](https://github.com/dhis2-chap/user-story-explorer/actions/runs/48795092427).
+The public manifest matched app commit `5f043b73d657616effc267e48620b7414a8c2c38`
+and source commit `30d3c46e6a8778761a9ad39f47bab8beaa724a9d`: 50 stories, 10 readers.
+A browser check on the live site verified search, story details, the immutable
+YAML source link, and removal of Learning material and Blocks from the navbar.
+The Sandbox homepage links to the app. No browser errors or failed assets were
+observed. Subsequent deployments are linked from the site's `deployment.json`.
+
+The source repository remains unchanged; source write access is not available
+to install the optional immediate trigger. A new public story was not created
+solely for testing; the added-story path is covered by the regression test.

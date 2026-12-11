@@ -37,11 +37,17 @@ export function parseArguments(args: string[]) {
 }
 
 async function fetchText(url: string): Promise<string> {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "chap-user-story-explorer",
+  };
+  // Only the GitHub API needs authentication; source YAML is fetched publicly.
+  if (token && new URL(url).origin === "https://api.github.com") {
+    headers.Authorization = `Bearer ${token}`;
+  }
   const response = await fetch(url, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "User-Agent": "chap-user-story-explorer",
-    },
+    headers,
     signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok)

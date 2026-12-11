@@ -63,6 +63,7 @@ jobs:
       - name: Fetch and validate the resolved upstream revision
         env:
           SOURCE_SHA: ${{ needs.plan.outputs.source_sha }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm sync --ref "$SOURCE_SHA"
       - run: pnpm test
       - run: pnpm typecheck

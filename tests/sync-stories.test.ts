@@ -79,6 +79,58 @@ test("sync arguments support read-only checks and reject ambiguous input", () =>
   }
 });
 
+test("default requests authenticate only the GitHub API and support GH_TOKEN fallback", async (t) => {
+  const originalTokens = {
+    GITHUB_TOKEN: process.env.GITHUB_TOKEN,
+    GH_TOKEN: process.env.GH_TOKEN,
+  };
+  t.after(() => {
+    for (const [key, value] of Object.entries(originalTokens)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  const requested: { url: string; authorization: string | null }[] = [];
+  t.mock.method(globalThis, "fetch", async (input: string, init?: RequestInit) => {
+    requested.push({
+      url: input,
+      authorization: new Headers(init?.headers).get("Authorization"),
+    });
+    const url = new URL(input);
+    if (url.origin === "https://api.github.com") {
+      return new Response(JSON.stringify({ sha: nextCommit }));
+    }
+    assert.equal(url.origin, "https://raw.githubusercontent.com");
+    const file = url.pathname.split("/").at(-1)!;
+    assert.ok(SOURCE_FILES.includes(file as (typeof SOURCE_FILES)[number]));
+    return new Response(files[file]);
+  });
+
+  for (const tokens of [
+    {
+      github: "github-test-token",
+      gh: "gh-test-token",
+      expected: "github-test-token",
+    },
+    { github: "", gh: "gh-test-token", expected: "gh-test-token" },
+    { github: "", gh: "", expected: null },
+  ]) {
+    process.env.GITHUB_TOKEN = tokens.github;
+    process.env.GH_TOKEN = tokens.gh;
+    requested.length = 0;
+    const result = await syncStories({ root: await workspace(t) });
+    assert.equal(result.status, "synced");
+    assert.equal(requested.length, SOURCE_FILES.length + 1);
+    assert.equal(
+      requested[0].authorization,
+      tokens.expected ? `Bearer ${tokens.expected}` : null,
+    );
+    assert.ok(
+      requested.slice(1).every((request) => request.authorization === null),
+    );
+  }
+});
+
 test("unchanged SHA is a no-op and preserves fetchedAt without fetching YAML", async (t) => {
   const root = await workspace(t);
   const before = await readFile(resolve(root, "src/data/catalog.json"), "utf8");
