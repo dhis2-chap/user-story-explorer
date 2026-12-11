@@ -1,0 +1,1399 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "repository": "dhis2-chap/user-stories",
+    "ref": "30d3c46e6a8778761a9ad39f47bab8beaa724a9d",
+    "commit": "30d3c46e6a8778761a9ad39f47bab8beaa724a9d",
+    "fetchedAt": "2026-12-11T12:24:46.534Z"
+  },
+  "readers": [
+    {
+      "key": "newcomer-model-developer",
+      "name": "Newcomer model developer",
+      "description": "Wants to get a first model running and evaluated with Chap, in Python or R, with little prior knowledge of the platform and not necessarily high technical skill.",
+      "typical": "a master student, a workshop participant, or someone independent",
+      "evidence": [
+        "CLIM-374"
+      ],
+      "source": {
+        "file": "readers.yaml",
+        "line": 11,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L11"
+      }
+    },
+    {
+      "key": "experienced-modeller",
+      "name": "Experienced modeller",
+      "description": "Has a model of their own, built outside Chap, and wants to make it work with Chap, evaluate and tune it, compare it with other models and publish it; may use an AI agent, but must be able to do it without one.",
+      "typical": "a researcher or a modelling team in a country or a partner",
+      "evidence": [
+        "CLIM-373"
+      ],
+      "source": {
+        "file": "readers.yaml",
+        "line": 20,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L20"
+      }
+    },
+    {
+      "key": "contributor",
+      "name": "Contributor",
+      "description": "Works with the platform's code or interfaces rather than with a model: changes chap-core or the Modeling App, adds a metric or a plot, or calls Chap's API from their own scripts or pipeline without changing Chap. The last one, the integrator, is more technical than the implementer and is not the same role.",
+      "typical": "a new team member, a developer at a partner, or a student",
+      "evidence": [
+        "CLIM-374"
+      ],
+      "source": {
+        "file": "readers.yaml",
+        "line": 29,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L29"
+      }
+    },
+    {
+      "key": "implementer",
+      "name": "Implementer",
+      "description": "Sets up Chap, the Modeling App and GeoService next to DHIS2, for a demo, a staging server or production, installs and updates models, and keeps the installation running, backed up and upgraded.",
+      "typical": "a DHIS2 implementer, HISP devops person or country IT staff",
+      "evidence": [
+        "CLIM-924",
+        "CLIM-807"
+      ],
+      "source": {
+        "file": "readers.yaml",
+        "line": 40,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L40"
+      }
+    },
+    {
+      "key": "data-manager",
+      "name": "Data manager",
+      "description": "Gets climate, population and other data into DHIS2, through GeoService where it applies, on a schedule and with the processing the country needs.",
+      "evidence": [
+        "open-geo-service docs/project_description.md"
+      ],
+      "source": {
+        "file": "readers.yaml",
+        "line": 49,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L49"
+      }
+    },
+    {
+      "key": "analyst",
+      "name": "Analyst",
+      "description": "Works in the Modeling App or DHIS2 for the country's sake: checks the data, sets up and judges evaluations, sets the rules for signals, follows a model in production and promotes a model to a prediction setup; at the MOH, a disease programme or a partner, not necessarily a modeller.",
+      "evidence": [
+        "CLIM-430",
+        "capacity-building meeting notes 2026-11-04"
+      ],
+      "open": "Sixteen stories have this reader. Whether the analyst with the disease programme, or the modeller at the MOH, should be a reader of their own is for the final check, and for someone who knows who does this work in the countries. If the reader is split, programme-set-signal-thresholds and analyst-judge-alert-performance are the candidates to move, to the alert reviewer or to a new reader.",
+      "source": {
+        "file": "readers.yaml",
+        "line": 56,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L56"
+      }
+    },
+    {
+      "key": "decision-maker",
+      "name": "Decision maker",
+      "description": "Sees this period's prediction or signal for their area and decides whether to act on it; does not judge models.",
+      "typical": "a district health officer or a programme manager",
+      "evidence": [
+        "CLIM-1619"
+      ],
+      "source": {
+        "file": "readers.yaml",
+        "line": 72,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L72"
+      }
+    },
+    {
+      "key": "alert-reviewer",
+      "name": "Alert reviewer",
+      "description": "Reviews the signals of a forecast before they go out, and sends what was accepted on to the people who act.",
+      "typical": "a surveillance officer",
+      "evidence": [
+        "CLIM-1750"
+      ],
+      "source": {
+        "file": "readers.yaml",
+        "line": 80,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L80"
+      }
+    },
+    {
+      "key": "prospective-user",
+      "name": "Prospective user",
+      "description": "Does not use Chap yet and wants to see what it does or judge whether it fits, by looking at a demo, trying it on their own computer or reading about it.",
+      "typical": "someone at a ministry, a funder or a partner, a HISP lead, or a student or public health person trying Chap for the first time",
+      "evidence": [],
+      "source": {
+        "file": "readers.yaml",
+        "line": 88,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L88"
+      }
+    },
+    {
+      "key": "trainer",
+      "name": "Trainer",
+      "description": "Runs a course or workshop on Chap and needs every participant to have a working setup and data.",
+      "evidence": [],
+      "source": {
+        "file": "readers.yaml",
+        "line": 98,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/readers.yaml#L98"
+      }
+    }
+  ],
+  "stories": [
+    {
+      "id": "newcomer-first-eval",
+      "reader": "newcomer-model-developer",
+      "goal": "get a first model running and evaluated with `chap eval`",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "This is typically someone wanting to contribute models. Could be a master student, someone at a workshop, or someone completely independent. We should assume little prior knowledge and not high tech competence here. A data scientist new to disease modeling also needs to learn the domain along the way: seasonality, lagged climate effects, probabilistic forecasts and evaluation by backtesting against baselines. Today the modeling docs start from the platform, not from the domain (issue #1). Observed: participants in the team's workshops and webinar series have done this as their first step with Chap.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the example model trains and predicts on the reader's own computer, outside Chap, and writes a predictions file",
+        "`chap eval` has finished without errors for that model on the example dataset and written an evaluation file",
+        "the plot from the evaluation is open and shows the model's forecasts against the observed cases"
+      ],
+      "jira": [
+        "CLIM-374"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 5,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L5"
+      }
+    },
+    {
+      "id": "newcomer-set-up-computer",
+      "reader": "newcomer-model-developer",
+      "goal": "set up my own computer with a terminal, git, a Python or R environment and Chap, so that I am ready to run a first model",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "why": "so that the first model is about the model and not about my computer",
+      "context": "has a laptop with Windows, macOS or Linux; has not used a terminal, git or a Python or R environment before",
+      "notes": "Comes before newcomer-first-eval and r-model-first-eval, which assume a computer that is already set up. The docs have this as course material: the webinar series of January 2026 has pages on the terminal, git and GitHub, virtual environments and installing Chap, for Windows through WSL, macOS and Linux. They are written as sessions of a course, and whether a reader finds them from the front page has not been checked. The planning notes for that series set no minimum requirements for participants and asked for setup guides for each operating system. Observed: a webinar participant working in RStudio on Windows needed three weeks of help on the community forum to get the R example model evaluated (January 2026).",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the docs say what I need to install and in which order, for Windows, macOS and Linux",
+        "I have a terminal where the commands in the docs work (WSL on Windows)",
+        "git is installed, and I have cloned a repository from GitHub and pushed a change to my own fork",
+        "I have a working environment for the language I use: uv for Python or renv for R",
+        "the `chap` command runs in my terminal"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 35,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L35"
+      }
+    },
+    {
+      "id": "wrap-existing-model",
+      "reader": "experienced-modeller",
+      "goal": "wrap an existing model and evaluate it",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "context": "may or may not use an AI agent; the docs alone must be enough",
+      "notes": "This could be anyone that has developed their own model that is currently not compatible with Chap. This person might not have high tech competence. Could be using AI agent, but should also be possible to do this without. Observed: the team has been in contact with several people who wanted to do this with their own model.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the docs say what Chap needs from a model: the train and predict steps, the data format in and the predictions format out",
+        "the docs say which changes to my own code may be needed, for example splitting training and prediction into two steps",
+        "my own model, in the language it is written in, trains and predicts through the interface Chap expects",
+        "`chap eval` has finished without errors for my model on an example dataset and written an evaluation file",
+        "when something in my model does not fit, the error or the docs tell me what to change"
+      ],
+      "jira": [
+        "CLIM-373"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 74,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L74"
+      }
+    },
+    {
+      "id": "modeller-own-model-in-local-app",
+      "reader": "experienced-modeller",
+      "goal": "get my own model into a Modeling App running on my own computer and see its evaluation there",
+      "status": "proposed",
+      "need": "plausible",
+      "importance": "secondary",
+      "why": "to see the model in the plots and next to the baselines, as the people who will use it see it, while I am still improving it",
+      "context": "has a model of their own that already runs through `chap eval`; has Docker",
+      "notes": "Continues wrap-existing-model, which ends with the model running through `chap eval` on the command line; developer-publish-to-marketplace starts from a model that is ready to share. Nothing in between covers seeing one's own model in the app. Two older sources ask for it: the notes behind CLIM-430 say modellers use the app because it is the best place to see the plots of a model they are building, and the planning notes for the webinar series of January 2026 asked for a guide to getting one's own model into the Modeling App (CLIM-301, closed in May 2026). Unsure: the notes behind CLIM-430 also say modellers are not the app's main target group and may be pointed to the command line for plots instead, so whether we mean to support this is open. What the docs say today has not been checked. try-chap-with-demo-dhis2 gives the local stack this story builds on.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "Chap, a demo DHIS2 and the Modeling App are running on my own computer",
+        "my own model can be selected in the Modeling App",
+        "an evaluation of my model on the demo data has finished, and I have opened its plots in the app",
+        "after I changed the model's code, a new evaluation uses the changed model",
+        "the docs say how to do this for a model that is not on the Model Marketplace"
+      ],
+      "jira": [
+        "CLIM-301"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 107,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L107"
+      }
+    },
+    {
+      "id": "install-chap-with-dhis2",
+      "reader": "implementer",
+      "goal": "install Chap next to DHIS2 and install the models I want from the Model Marketplace",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "Typically someone wanting to setup Chap themselves for playing around with it or demoing it, but could also be someone wanting this for more production-ready setup. Also covers a staging server that is not the country's HMIS (was install-staging-stack): most countries that have started with Chap installed chap-core and the Modeling App on a separate climate and health DHIS2 instance, and one country team named a staging instance as a requirement. Getting climate data in is covariate-from-ocs-to-modeling-app; taking Chap into use for the country, on the same machine as the HMIS or on another one, is install-next-to-existing-hmis. Installing models was its own story, implementer-install-update-models, merged in here on 2026-12-11 because nobody installs Chap without models; moving a model to a newer version went to operator-upgrade-stack in cross-domain.yaml. Today models are installed from the command line. Seeing the marketplace and the installed versions in the Modeling App is planned (CLIM-1135) and not required here. Observed for the models: two respondents in the user survey of September 2026 asked to add a model from the app. From issue #11.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "one page in our docs is the entry point, and it says what I need before I start and which DHIS2 versions are supported",
+        "chap-core is running, and DHIS2 is connected to it",
+        "the Modeling App opens in DHIS2 and shows that it has contact with Chap",
+        "the docs say how to see which models the Model Marketplace offers",
+        "the models I chose from the Model Marketplace are installed and can be selected in the Modeling App",
+        "I can see which version of each model is installed",
+        "a test evaluation with one of those models runs to the end on data in my DHIS2",
+        "the docs say how to set this up on a server as a staging instance that other people can reach, and send me to the DHIS2 installation guide and back if I have no DHIS2 yet",
+        "the docs say what is different for a production setup, and where to go for upgrades"
+      ],
+      "jira": [
+        "CLIM-1085",
+        "CLIM-1135"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 145,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L145"
+      }
+    },
+    {
+      "id": "chap-core-first-pr",
+      "reader": "contributor",
+      "goal": "set up a dev environment and open a first PR",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "Someone who wants to change the platform code itself, not write a model. Could be a new member of the team, a developer at a partner or someone independent. Observed: developers at two country HISP groups and several master students have opened first pull requests (2025 to 2026). A student's pull request from a fork got no CI and waited three months for review, and a new team member found broken links and the wrong base branch in the contributor guide (CLIM-616).",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "one page in our docs is the entry point for contributors, and it is easy to find from the front page",
+        "I have a clone of chap-core with the dependencies installed, by following the docs on my own operating system",
+        "`make lint` and `make test` pass on my machine before I change anything",
+        "I know where in the code my change belongs, from the code overview",
+        "I have opened a pull request that follows the template, and its checks pass in CI",
+        "I know how my pull request will be reviewed and what happens next"
+      ],
+      "jira": [
+        "CLIM-374"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 196,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L196"
+      }
+    },
+    {
+      "id": "try-chap-with-demo-dhis2",
+      "reader": "prospective-user",
+      "goal": "run Chap with a demo DHIS2 on my own computer and make a first forecast in the Modeling App",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "why": "to see what Chap does and learn the workflow before anyone sets it up for real",
+      "context": "has a laptop with Docker that can give it 8 GB of memory; no Python, no DHIS2 of their own; may be helped by an AI assistant",
+      "notes": "Asked for by the maintainer of chap-devops, so that the chap-devops route for learners is checked like the other stories. Typical readers are a student, a workshop participant or a public health person (chap-devops docs/ai.md). Also covers a developer or implementer trying the stack on their own machine (was install-local-stack). GeoService in the local stack is not required: nobody outside the team has been seen running it there. This person neither builds models nor works for a country yet. Observed: a community member could not connect the Modeling App to chap-core by hand on their own laptop, got stuck on the route and the app settings, and succeeded with a one-command Docker setup with a demo database (community forum, July to August 2026). Seen with docker-dhis2-core, not with chap-devops.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the Modeling App opens in the local DHIS2 and lists at least one model",
+        "an evaluation of that model on the demo data has finished",
+        "a forecast for the coming three months is shown in the Modeling App",
+        "the setup can be thrown away and rebuilt without touching anything else"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 229,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L229"
+      }
+    },
+    {
+      "id": "r-model-first-eval",
+      "reader": "newcomer-model-developer",
+      "goal": "start a new forecasting model in R and have Chap train, predict with and evaluate it, without installing Python",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "context": "knows R; has Docker; does not know Python",
+      "notes": "Asked for by the maintainer of chap-devops. `chap-devops models new` has R templates (shell-r, mlproject-r and variants with tidyverse or INLA). Observed: a webinar participant working in RStudio on Windows needed three weeks of help on the community forum to get the R example model evaluated (January 2026). Nobody has been seen using a route without Python.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the model project builds into an image with Docker",
+        "the model registers with a running chap-core",
+        "a backtest of the model has finished"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 263,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L263"
+      }
+    },
+    {
+      "id": "evaluate-own-data-without-python",
+      "reader": "analyst",
+      "goal": "evaluate and compare two models on my own dataset with `chap eval`, without installing Python or R",
+      "status": "current",
+      "need": "plausible",
+      "importance": "secondary",
+      "context": "works on the command line, not in the Modeling App; has a CSV of case counts and covariates; has Docker",
+      "notes": "Asked for by the maintainer of chap-devops. Overlaps newcomer-first-eval, which uses `chap eval` from a Python setup; this one is the reader's own data and no local Python. None of the ten readers fits well, and several could do this; the analyst is the closest.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "there is one evaluation file for each model",
+        "there is a table comparing the two models"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 285,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L285"
+      }
+    },
+    {
+      "id": "implementer-backup-restore",
+      "reader": "implementer",
+      "goal": "back up a Chap deployment and restore it on the same or a new server",
+      "status": "current",
+      "need": "plausible",
+      "importance": "secondary",
+      "notes": "Asked for by the maintainer of chap-devops.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "after a restore, evaluations, prediction setups and installed models are there as they were at the backup",
+        "a DHIS2 that is part of the deployment is restored with its database"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 305,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L305"
+      }
+    },
+    {
+      "id": "chap-core-change-against-models",
+      "reader": "contributor",
+      "goal": "run my chap-core checkout against real model services to test a change end to end",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "Asked for by the maintainer of chap-devops. Follows on from chap-core-first-pr. Observed: developers in the team do this when they change chap-core.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the model services register with my chap-core",
+        "a backtest started from my chap-core finishes on them"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 319,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L319"
+      }
+    },
+    {
+      "id": "modeling-app-dev-with-chap",
+      "reader": "contributor",
+      "goal": "connect the DHIS2 I develop against to a local chap-core with models, so the Modeling App reaches Chap",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "context": "develops the Modeling App",
+      "notes": "Asked for by the maintainer of chap-devops. Observed: a new contributor found the guide for running the Modeling App against a local DHIS2 and chap-core confusing and rewrote it (chap-core PR 538, August 2026), and a new team member had asked for the same setup a year earlier.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the `chap` route of my DHIS2 points at the local chap-core",
+        "the Modeling App in my DHIS2 lists the local models"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 336,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L336"
+      }
+    },
+    {
+      "id": "developer-publish-to-marketplace",
+      "reader": "experienced-modeller",
+      "goal": "submit my working model to the Model Marketplace as an installable version",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "Continues wrap-existing-model: that story ends with the model running through Chap on the developer's machine, this one ends with the model submitted to the marketplace. Review, listing and others installing it are outside this story. How a developer goes from a working model to the marketplace was an open question when the model developer path was decided (CLIM-1373). Observed: the team has seen users who do this or want to. A docs review of the marketplace pages in November 2026 found that the docs tell authors three things chap-core does not do. The chap-core page on packaging and publishing ends at a container image and does not mention the marketplace; the submission rules are in the marketplace repository. A modeller in a country who adapts a model built elsewhere needs the same path to share the improvement back: at the DHIS2 Climate & Health Academy 2026 a country team presented a model adapted from another country's model (as reported in issue #12, not re-checked). From issue #10.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the docs say what a model must have before it can be listed, and what is checked when it is reviewed",
+        "I submitted my model by following the docs",
+        "the docs say how I publish a new version later"
+      ],
+      "jira": [
+        "CLIM-1373"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 355,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L355"
+      }
+    },
+    {
+      "id": "researcher-benchmark-model",
+      "reader": "experienced-modeller",
+      "goal": "run my model on shared benchmark datasets and see it next to the baselines and other models",
+      "status": "current",
+      "need": "plausible",
+      "importance": "primary",
+      "context": "a researcher with a model of their own",
+      "notes": "A researcher's first question is how their model compares. Shared datasets and baselines make the answer comparable across groups. This can be done with the command line today: the datasets the team benchmarks on are in a public repo (dhis2/climate-health-data), and `chap eval` runs a model and the baselines on them. The docs do not describe this path yet. Showing a model against baselines in the Modeling App is built (CLIM-1348). Seeing the result next to other groups' models on the team's benchmarking server is not part of this story. Continues wrap-existing-model. From issue #32.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the docs say where the shared benchmark datasets are and how to get them",
+        "I ran my model and the built-in baselines on one of those datasets with `chap eval` on my own machine",
+        "I compared the results and can say how my model does next to the baselines on that dataset"
+      ],
+      "jira": [
+        "CLIM-1348"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 387,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L387"
+      }
+    },
+    {
+      "id": "contributor-add-metric-or-plot",
+      "reader": "contributor",
+      "goal": "add an evaluation metric and an evaluation plot and see them in evaluations",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "context": "wants to add a metric or a plot, not change the rest of chap-core",
+      "notes": "What counts as a good forecast differs by decision, so metrics and plots have to be addable without changing the core. chap-core has contributor pages on custom metrics, metric plots and backtest plots, and the Modeling App has a Learn page on adding a metric, plot or threshold strategy; nobody has followed them from start to end for this story yet. Related to chap-core-first-pr. Observed: tutorial feedback and a session at the DHIS2 Climate & Health Academy 2026, as reported in the issue. From issue #33.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the docs say where a new metric and a new evaluation plot go in chap-core and how each is registered",
+        "I added a metric by following the docs and saw its value in an evaluation",
+        "I added a plot by following the docs and saw it for an evaluation",
+        "the docs say what it takes for the metric or plot to show up in the Modeling App"
+      ],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 416,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L416"
+      }
+    },
+    {
+      "id": "researcher-evaluate-on-simulated-data",
+      "reader": "experienced-modeller",
+      "goal": "evaluate models on simulated data with known ground truth to see whether they recover what was planted",
+      "status": "planned",
+      "need": "observed",
+      "importance": "secondary",
+      "context": "a method researcher",
+      "notes": "On real data nobody knows the truth a model should find. Simulated data with a planted effect shows whether a method can recover it. `chap simulate` writes a dataset from a simulation model, and `chap eval` runs on it; the reference page says so. How to read the evaluation against what was planted is not described. Planned and not current because the team has not tried this from end to end. Related to evaluate-own-data-without-python. Observed: people have told the team they want this. From issue #34.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 445,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L445"
+      }
+    },
+    {
+      "id": "analyst-run-report-analysis",
+      "reader": "analyst",
+      "goal": "run a descriptive analysis (e.g. suitability) on DHIS2 data through Chap and get a report",
+      "status": "planned",
+      "need": "plausible",
+      "importance": "secondary",
+      "context": "works outside forecasting",
+      "notes": "Not every climate-health question is a forecast. Descriptive analyses such as suitability use the same data and the same platform. What exists today is narrower: `chap report` trains a model on a CSV file and runs the model's own report step to a PDF. It does not read from DHIS2, and no suitability analysis is described in the docs. From issue #43.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 463,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L463"
+      }
+    },
+    {
+      "id": "modeller-tune-model",
+      "reader": "experienced-modeller",
+      "goal": "have Chap tune my model's options against held-out data so that the final evaluation stays untouched",
+      "status": "planned",
+      "need": "plausible",
+      "importance": "secondary",
+      "notes": "Tuning on the data used for the final evaluation overstates skill. Chap can tune a model's options on the training data of a run, before the backtest: in `chap eval`, in the REST API and as \"Tune automatically\" in the Modeling App (from chap-core 2.9.0), and the Learn page on configurations and tuning explains it. What is missing is a test set kept aside for a final evaluation: the modeller sees the backtest every time and can change the model and run again on the same periods. Related to evaluate-own-data-without-python. From issue #16.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 477,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L477"
+      }
+    },
+    {
+      "id": "analyst-share-evaluation-without-data",
+      "reader": "analyst",
+      "goal": "send the developer, or another country, the evaluation of a model on our data, complete enough to re-analyse (forecasts, truth, model version, configuration, splits), without sending the dataset",
+      "status": "proposed",
+      "need": "plausible",
+      "importance": "secondary",
+      "context": "works in a country, together with the model's developer",
+      "notes": "When models move to the data, the developer never sees how the model did unless the country can send results back without the data. `chap eval` writes a file with the forecasts, the observed values for the test periods, population, the model name, version and configuration, and the splits. By default it also holds six years of historical case counts for each location; `--historical-context-years 0` leaves those out. The file never holds the covariates. The Modeling App has no download of this file: it offers the dataset as CSV and the metrics. Related to evaluate-own-data-without-python and developer-publish-to-marketplace. From issue #47.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 493,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L493"
+      }
+    },
+    {
+      "id": "integrator-drive-chap-by-api",
+      "reader": "contributor",
+      "goal": "start evaluations and predictions on a running Chap from my own scripts or pipeline",
+      "status": "current",
+      "need": "plausible",
+      "importance": "secondary",
+      "context": "has scripts or a pipeline of their own; calls Chap, does not change it",
+      "notes": "Teams with their own pipelines want to call Chap from code. The REST API has endpoints to start evaluations and predictions, and chap-core has pages on the web API that call themselves limited. A client SDK and CLI are proposed (CLIM-772) and not required here. Related to caps-pipeline. From issue #36.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-772"
+      ],
+      "domain": "modeling",
+      "source": {
+        "file": "modeling.yaml",
+        "line": 513,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling.yaml#L513"
+      }
+    },
+    {
+      "id": "analyst-start-evaluation",
+      "reader": "analyst",
+      "goal": "choose the outcome to predict, relevant covariates for my case and the candidate models, and start an evaluation of them",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "From the capacity-building meeting on 2026-11-04: the first thing this person does is pick what to predict, which covariates and which models. Written as an outcome, not as today's screens, so it stays true if the flow is simplified (CLIM-1752). How models get configured, by hand, defaults or HPO, is open; the story must not assume either. Choosing the candidates comes first: the older notes behind CLIM-430 say this person wants to know which model fits the data, which fits the use case and what each model's characteristics are. Whether the descriptions the app shows today are enough for that has not been checked. Observed: on the community forum an evaluation failed because the dataset had too little data (February 2026), and in a user test in December 2026 two implementers were unsure which periods, data elements, covariates and model configurations to choose. The outcome is usually a disease, but the workflow is not specific to malaria and dengue: a country asked about nutrition and facility consumption at the DHIS2 Climate & Health Academy 2026 (as reported in issue #44).",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "I can tell from the models' descriptions which of them suit my data and my case, and what characterises each",
+        "an evaluation is running for every candidate model on my data",
+        "the app shows for each model when its evaluation has finished or failed"
+      ],
+      "jira": [
+        "CLIM-430"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 5,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L5"
+      }
+    },
+    {
+      "id": "analyst-judge-evaluations",
+      "reader": "analyst",
+      "goal": "see whether any of the evaluated models is good enough for my decision, and promote it to a prediction setup if it is",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "context": "at the MOH",
+      "notes": "This may be a modeller. May be a different person from the one who started the evaluation. Judging a model means comparing it with the baselines, and \"good enough\" depends on the decision (principles score-needs-baseline and good-enough-depends-on-decision). This is about the model, from a backtest; judging one period's forecast is the decision maker's story in cross-domain.yaml. Observed: participants in two country trainings (November 2026) asked to see how well a model does in each org unit and could not read the evaluation plot (CLIM-2010, CLIM-2011), and a country team earlier said it was hard to know when an evaluation is good enough. Promoting a model to a prediction setup has not been observed. Finding the weak areas was also asked for by the audience in the Chap deep-dive at the DHIS2 Climate & Health Academy 2026, from a country with about 450 units (issue #29); today the areas are sorted by name only, and finding the worst ones is not built. A programme team may also want to compare the candidate models together in a session and agree which to use (issue #24). The same evaluations can answer a more strategic question before anything is operated: does climate data help here, and which target is predictable at all (issue #30).",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "every model is shown against the baselines, and the docs say what the comparison means",
+        "I can tell which model, if any, to promote, and the app lets me promote it"
+      ],
+      "jira": [
+        "CLIM-430"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 40,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L40"
+      }
+    },
+    {
+      "id": "analyst-diagnose-failed-job",
+      "reader": "analyst",
+      "goal": "find out why an evaluation or prediction job failed and what to do about it, and send one debug file to support, knowing what is in it",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "This may be the in-country maintainer and not the analyst. The debug file exists (CLIM-1227), and the app has a log view and a Learn page for when a job fails. The app warns that the logs may contain data values and that the file should be checked before sharing. A failed job also offers \"Download request\", which is another file and can hold the data itself. Telling a data problem from a model or platform problem is only partly there: a model configuration and a dataset are not checked against each other before a job runs (CLIM-1203, CLIM-1206). Observed: three respondents in the user survey of September 2026 named reliability as their main difficulty, and on the community forum an evaluation failed because the dataset had too little data (February 2026). From issue #6.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the app shows that the job failed, with a message I can read",
+        "I can tell whether the problem is in my data, in the model or in the platform",
+        "the message or the docs say what to try next",
+        "I downloaded the debug file for the failed job with \"Download debug info\", and the docs say what is in it and whether it can hold data values",
+        "the docs say where to send the file to get help"
+      ],
+      "jira": [
+        "CLIM-1227",
+        "CLIM-1206",
+        "CLIM-1203"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 79,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L79"
+      }
+    },
+    {
+      "id": "analyst-inspect-data-completeness",
+      "reader": "analyst",
+      "goal": "see how complete a dataset is by period, location and variable before I evaluate on it, with a real zero told apart from a missing report",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "This may be the data manager and not the analyst. Gaps and unreported zeros in case data decide whether an evaluation means anything, and they stay invisible until a job fails or a result looks odd. The dataset page is built (CLIM-1309), and the Learn page on datasets says how completeness is measured, but not how much missing data is too much. Following completeness over time for a model in production (CLIM-1308) belongs with analyst-monitor-live-model. Observed: on the community forum an evaluation failed because the dataset had too little data (February 2026). From issue #7.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "I opened a saved dataset in the Modeling App and saw how complete each variable is, period by period",
+        "I can see which periods and variables have missing values, and which locations are missing in a period I choose",
+        "a zero that was reported is shown differently from a value that is missing",
+        "the docs say how completeness is measured and how much missing data is too much for an evaluation"
+      ],
+      "jira": [
+        "CLIM-1353",
+        "CLIM-1309",
+        "CLIM-1308"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 114,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L114"
+      }
+    },
+    {
+      "id": "analyst-monitor-live-model",
+      "reader": "analyst",
+      "goal": "see over time whether the model in production still performs as its evaluation promised",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "This may be the person who operates the installation and not the analyst. A model chosen on past data can get worse when reporting or transmission changes. A monitoring view that compares the metric from the evaluation with the metric on predictions over time is built (CLIM-667) and has a Learn page. Being warned when the model gets worse was part of the idea and is not built. Observed: users have told the team in feedback that they want this. From issue #5.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-636",
+        "CLIM-667",
+        "CLIM-1308"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 147,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L147"
+      }
+    },
+    {
+      "id": "analyst-judge-alert-performance",
+      "reader": "analyst",
+      "goal": "judge a model by how its alerts would have performed (false alarms and missed outbreaks), not only by a forecast score",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "A disease programme asks how many false alarms and missed outbreaks a model would have given, not what its forecast score is. Metrics based on alerts are built (CLIM-1041, CLIM-1137): an evaluation has an outbreak detection view that shows rates such as sensitivity, for one evaluation at a time and after a signal policy is chosen, and a Learn page explains them. It shows rates, not the number of false alarms and misses. Sits next to analyst-judge-evaluations, which is about forecast scores. If a response prevents an outbreak, the alert looks like a false alarm unless what was done is on record; a response action can be set for each level of a signal policy (CLIM-1891, CLIM-1892), but recording what was actually done is not built (issue #39). Observed: a malaria programme asked this question at the DHIS2 Climate & Health Academy 2026. From issue #25.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "I opened an evaluation in the Modeling App and saw metrics based on alerts for its model, next to a baseline model",
+        "I can tell how often a model would have given a false alarm and how often it would have missed an outbreak over the evaluated periods",
+        "the docs say how an outbreak and an alert are defined for these metrics, and what threshold they use"
+      ],
+      "jira": [
+        "CLIM-1041",
+        "CLIM-1137"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 164,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L164"
+      }
+    },
+    {
+      "id": "analyst-learn-to-read-evaluation",
+      "reader": "analyst",
+      "goal": "learn what a backtest, the metrics and the baselines tell me, from guidance in the place where I meet them",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "context": "has no machine learning background",
+      "notes": "Analysts are asked to choose a model from backtests, metrics and baselines they were never taught to read. analyst-judge-evaluations assumes the reader can read them; this story is about learning to. The Modeling App has Learn pages on backtests, reading evaluation results, the metrics and the baseline models, opened from the place where each is shown; how well they teach has not been judged. Observed: the need came up in team meetings, in the webinar series (CLIM-1704) and in the session on in-app guides at the DHIS2 Climate & Health Academy 2026; the sources were collected with AI help and not re-checked one by one. From issue #17.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-1704"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 199,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L199"
+      }
+    },
+    {
+      "id": "programme-set-signal-thresholds",
+      "reader": "analyst",
+      "goal": "set the rule behind the outbreak threshold, the signal levels and how likely a forecast must be to cross the threshold before a signal is raised",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "context": "works with the disease programme",
+      "notes": "A forecast becomes a warning only once someone has decided what level counts as an outbreak. In the Modeling App the analyst creates a signal policy with a threshold strategy, levels and a minimum probability, and the Learn pages \"Thresholds\" and \"Signal policies\" explain them; this is read from the source of the app, not tried in a running one. The threshold is computed per organisation unit and period from past cases by the chosen strategy; typing in a threshold for one district is not supported as far as we know. Comes before reviewer-review-alerts. Observed: two respondents in the user survey of September 2026, and country feedback asking for several alert levels (CLIM-1585), as reported in the issue. From issue #3.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-1585",
+        "CLIM-1458",
+        "CLIM-971"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 220,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L220"
+      }
+    },
+    {
+      "id": "analyst-export-model-input",
+      "reader": "analyst",
+      "goal": "export the harmonised dataset the Modeling App would send to a model",
+      "status": "current",
+      "need": "plausible",
+      "importance": "secondary",
+      "notes": "This may be a researcher and not the analyst. An evaluation in the Modeling App has a download that includes its dataset as CSV: the whole harmonised dataset as Chap stored it, one row per region and period. It is not the exact files a model gets for each split of a backtest, and it leaves out covariates Chap generates itself. A saved dataset cannot be downloaded from its own page, only through an evaluation. Related to analyst-start-evaluation. From issue #35.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 241,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L241"
+      }
+    },
+    {
+      "id": "analyst-evaluate-as-in-operation",
+      "reader": "analyst",
+      "goal": "see how a model would have performed with only what was on hand when each forecast was made: forecast climate, not observed, for the forecast window, and case data as late and incomplete as it then was",
+      "status": "planned",
+      "need": "plausible",
+      "importance": "secondary",
+      "notes": "A backtest that is given observed weather, or case data as later corrected, overstates what the model can do in operation, and an oversold model costs a ministry's trust. The climate part is partly there: the evaluation form lets the analyst choose how future weather is provided and warns when observed weather is used. The choices are statistical (climatology, damped persistence, a time series model), not the forecast climate that was issued at the time. Nothing handles reporting delay. Related to analyst-judge-evaluations. From issue #46.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 254,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L254"
+      }
+    },
+    {
+      "id": "implementer-assign-roles",
+      "reader": "implementer",
+      "goal": "decide who may create datasets, run evaluations, promote models and review signals, through DHIS2 authorities",
+      "status": "planned",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "Creating datasets, promoting a model and reviewing signals are different responsibilities. Today there is one authority, F_CHAP_MODELING_APP: a user who has it can do everything in the app. A permissions model for Chap and the Modeling App is not designed yet (CLIM-1313). Observed: countries ask for separate user profiles, as reported in the issue from country requirement notes. From issue #37.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-1313"
+      ],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 271,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L271"
+      }
+    },
+    {
+      "id": "data-manager-metadata-report",
+      "reader": "data-manager",
+      "goal": "share a report of which data we hold and how much, without sharing the data",
+      "status": "proposed",
+      "need": "plausible",
+      "importance": "secondary",
+      "notes": "Partners and modellers need to know what data exists before there can be any agreement to share it. Suggested from inside the team; no user has asked for it as far as we know. From issue #40.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "modeling-app",
+      "source": {
+        "file": "modeling-app.yaml",
+        "line": 287,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/modeling-app.yaml#L287"
+      }
+    },
+    {
+      "id": "ocs-scheduled-climate-import",
+      "reader": "data-manager",
+      "goal": "import daily temperature and precipitation data into DHIS2 at a user-defined scheduled interval (e.g. nightly), automatically aggregated to org units",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "Observed: a country team asked for scheduled import of climate data as a step towards scheduled predictions (CLIM-646), and an implementer reported that keeping climate data up to date by hand in the Climate App is slow and hard to maintain (CLIM-93). Seen with the Climate App and climate-tools, not yet with GeoService.",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "daily temperature and precipitation values are in DHIS2 as data elements for every org unit at the level I chose",
+        "the import runs again at the next scheduled time without manual steps",
+        "I can see when the last import ran and whether it succeeded",
+        "when an import fails, I am told what went wrong and can run it again"
+      ],
+      "jira": [],
+      "domain": "climate-data",
+      "source": {
+        "file": "climate-data.yaml",
+        "line": 8,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/climate-data.yaml#L8"
+      }
+    },
+    {
+      "id": "ocs-population-import",
+      "reader": "data-manager",
+      "goal": "import population data for the current year, automatically aggregated to org units",
+      "status": "current",
+      "need": "plausible",
+      "importance": "secondary",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [],
+      "jira": [],
+      "domain": "climate-data",
+      "source": {
+        "file": "climate-data.yaml",
+        "line": 32,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/climate-data.yaml#L32"
+      }
+    },
+    {
+      "id": "ocs-population-on-maps",
+      "reader": "analyst",
+      "goal": "visualise high-resolution population data on DHIS2 Maps with styles adapted to the population density of the country",
+      "status": "planned",
+      "need": "plausible",
+      "importance": "secondary",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [],
+      "jira": [],
+      "domain": "climate-data",
+      "source": {
+        "file": "climate-data.yaml",
+        "line": 41,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/climate-data.yaml#L41"
+      }
+    },
+    {
+      "id": "ocs-preview-before-import",
+      "reader": "analyst",
+      "goal": "preview climate data for an org unit of interest before importing it to DHIS2",
+      "status": "current",
+      "need": "plausible",
+      "importance": "secondary",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [],
+      "jira": [],
+      "domain": "climate-data",
+      "source": {
+        "file": "climate-data.yaml",
+        "line": 50,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/climate-data.yaml#L50"
+      }
+    },
+    {
+      "id": "ocs-custom-processing-step",
+      "reader": "data-manager",
+      "goal": "add a custom pre- or post-processing step (e.g. calculate consecutive rainy days) before importing the result to DHIS2",
+      "status": "current",
+      "need": "plausible",
+      "importance": "secondary",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [],
+      "jira": [],
+      "domain": "climate-data",
+      "source": {
+        "file": "climate-data.yaml",
+        "line": 59,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/climate-data.yaml#L59"
+      }
+    },
+    {
+      "id": "data-manager-local-dataset",
+      "reader": "data-manager",
+      "goal": "bring a national or locally produced dataset into GeoService alongside the global ones and keep it current",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "National meteorological services and programmes hold data that is better locally than the global products. Without a way in, a country depends on global sources only. The docs have a page on adding a custom dataset as a plugin, with a national meteorological service as its example; taking a plain local file as a source is not built (CLIM-812). Related to ocs-custom-processing-step and ocs-scheduled-climate-import. How important this is has not been decided by the climate data team. Observed: the issue ties the request for local files as an ingestion source (CLIM-812) to one country's air quality data; not re-checked. From issue #27.",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [],
+      "jira": [
+        "CLIM-812"
+      ],
+      "domain": "climate-data",
+      "source": {
+        "file": "climate-data.yaml",
+        "line": 68,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/climate-data.yaml#L68"
+      }
+    },
+    {
+      "id": "data-manager-try-geoservice-demo",
+      "reader": "data-manager",
+      "goal": "try GeoService on a public demo before installing anything",
+      "status": "planned",
+      "need": "plausible",
+      "importance": "secondary",
+      "notes": "A data manager can judge the tool in minutes on a demo, where installing it takes far longer. A demo instance is being set up (CLIM-1468). Related to ocs-preview-before-import. How important this is has not been decided by the climate data team. From issue #42.",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [],
+      "jira": [
+        "CLIM-1468",
+        "CLIM-1497"
+      ],
+      "domain": "climate-data",
+      "source": {
+        "file": "climate-data.yaml",
+        "line": 89,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/climate-data.yaml#L89"
+      }
+    },
+    {
+      "id": "install-next-to-existing-hmis",
+      "reader": "implementer",
+      "goal": "add chap-core, the Modeling App and GeoService to the DHIS2 our country uses, on the same machine as the HMIS or on another one, and have the Modeling App ready for an analyst",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "context": "works at a ministry that already runs DHIS2 as its HMIS; may put Chap on the same machine as the HMIS or on another one, for example a staging server",
+      "notes": "Split out of the old install-full-stack story on 2026-11-10. This is taking Chap into use for the country: DHIS2 is already there and is the country's HMIS, so the reader cannot reinstall it or experiment on it. Chap can go on the same machine as the HMIS or on another one; many countries choose another machine or a staging server, and both are supported, with an API token on the connection when chap-core is reached from outside. GeoService has its own docs, so the story starts in both places. CAPS is left out on purpose: see caps-pipeline. A local setup is try-chap-with-demo-dhis2, and getting Chap running with a DHIS2 to try or demonstrate it is install-chap-with-dhis2, both in modeling.yaml. Observed: two implementers who installed GeoService from the docs alone and ran the DHIS2 import example handed over a list of roadblocks (CLIM-1139 to CLIM-1144, September 2026).",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        },
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "one page in our docs is the entry point, and it says what to add to an existing DHIS2",
+        "the docs say how to run Chap on the same machine as the HMIS and on another machine or a staging server, and how the connection is secured with an API token when it is on another one",
+        "the Modeling App is installed in the existing DHIS2 and lists at least one model installed from the Model Marketplace",
+        "climate data from GeoService is in DHIS2 as data elements",
+        "the docs say which versions of DHIS2, chap-core and GeoService work together",
+        "no existing data or metadata in the HMIS was changed; only the app, a route and new data elements were added"
+      ],
+      "jira": [
+        "CLIM-924",
+        "CLIM-807"
+      ],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 4,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L4"
+      }
+    },
+    {
+      "id": "caps-pipeline",
+      "reader": "implementer",
+      "goal": "have CAPS fetch data through GeoService, trigger predictions in Chap and write results back to DHIS2 on a schedule",
+      "status": "planned",
+      "need": "plausible",
+      "importance": "secondary",
+      "notes": "Split out of the install stories (install-next-to-existing-hmis and the others) because the CAPS link is not ready yet. CAPS is built by HISP Tanzania, so part of this path runs through docs we do not own; our side has to point into them correctly.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-1134"
+      ],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 52,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L52"
+      }
+    },
+    {
+      "id": "covariate-from-ocs-to-modeling-app",
+      "reader": "analyst",
+      "goal": "get a climate variable, for example rainfall, into DHIS2 so I can use it as a covariate in the Modeling App",
+      "status": "current",
+      "need": "plausible",
+      "importance": "primary",
+      "notes": "The dependency behind this story: a covariate has to exist as a DHIS2 data element, set up through GeoService or CAPS, before the Modeling App can use it. Probably the path most countries stumble on.",
+      "starts_at": [
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the variable is a data element in DHIS2 with values for my org units",
+        "the Modeling App lets me pick it as a covariate"
+      ],
+      "jira": [],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 66,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L66"
+      }
+    },
+    {
+      "id": "operator-upgrade-stack",
+      "reader": "implementer",
+      "goal": "upgrade chap-core, the Modeling App, GeoService and the installed models without losing data or models",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "notes": "\"Keep it updated\" used to be part of install-chap-with-dhis2 in modeling.yaml. Observed: a country deployment crash-looped after an upgrade from chap-core 2.1 to 2.3 and needed manual repair of the database migrations (CLIM-1161, September 2026), and several country teams had problems upgrading to 1.1.5 in February 2026. Seen for chap-core and the Modeling App, not for GeoService. The chap-core docs cover backup, upgrade and restore; GeoService covers upgrading and backups in its Instance guide, which is why the story starts in both places. Moving a server to chap-devops (`chap-devops init --adopt`) was its own story, implementer-move-to-chap-devops. It is not required here: chap-devops is not officially supported for production deployments yet. Moving a model to a newer version came from implementer-install-update-models on 2026-12-11, when the rest of that story was merged into install-chap-with-dhis2.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        },
+        {
+          "url": "https://open-geo-service.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the docs say in which order to upgrade chap-core, the Modeling App and GeoService, and which versions work together",
+        "I made a backup before the upgrade and know how to go back if it fails",
+        "after the upgrade, existing evaluations, prediction setups and installed models are still there",
+        "the Modeling App opens and a new evaluation runs to the end on the upgraded stack",
+        "I moved an installed model to a newer version by following the docs",
+        "the docs say what happens to existing evaluations and prediction setups when a model is updated"
+      ],
+      "jira": [],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 83,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L83"
+      }
+    },
+    {
+      "id": "decision-maker-act-on-prediction",
+      "reader": "decision-maker",
+      "goal": "see this period's prediction for my area and decide whether to act on it",
+      "status": "planned",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "Where this person works is open: the Modeling App, a dashboard, a bulletin or the Early Warning app (CLIM-1619, and the \"Reaching decision makers\" initiative on the roadmap). National or district level is also open. Not the same as judging a model: this is one period's forecast. One form of this reader is the district health officer, who needs to see which districts are forecast to cross the agreed threshold and which pre-agreed action tier applies, without reading probabilities. Observed: at the DHIS2 Climate & Health Academy 2026 countries asked for a signal tied to actions and not for percentages, as reported in issue #4. This reader also wants to be told through a channel they already use when a threshold is crossed in their area, since someone who has to open an app will often find out late; country requirement notes name DHIS2 messaging first and email later (as reported in issue #9).",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 125,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L125"
+      }
+    },
+    {
+      "id": "reviewer-review-alerts",
+      "reader": "alert-reviewer",
+      "goal": "review the pending signals of a forecast for each organisation unit and approve or decline them",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "context": "for example a surveillance officer",
+      "notes": "A person, not the model, decides which signals go out. Review was first built in the Early Warning app (CLIM-1402) and then in the Modeling App (CLIM-1750); which of the two this reader uses is open, and so is what the reviewer can do besides approve and decline. In the Modeling App the review is per organisation unit, and importing to DHIS2 ignores it today: a declined signal is still imported, as the Learn page on signal review says. Having only the approved ones written to DHIS2 was part of the idea and is not built. Comes before decision-maker-act-on-prediction. Observed: review in the Modeling App was asked for from a country implementation (CLIM-1750). From issue #2.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "I opened a forecast in the Modeling App and saw its pending signals for each organisation unit",
+        "I approved or declined each signal",
+        "the docs say what approve and decline mean, and what happens to a declined signal when the forecast is imported to DHIS2"
+      ],
+      "jira": [
+        "CLIM-1750",
+        "CLIM-1402"
+      ],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 146,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L146"
+      }
+    },
+    {
+      "id": "visitor-see-forecast-in-demo",
+      "reader": "prospective-user",
+      "goal": "open the hosted demo from the front page and see a forecast without installing anything",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "context": "a curious visitor from a ministry, a funder or a partner",
+      "notes": "The quickest way to understand Chap is to see a forecast. Unlike try-chap-with-demo-dhis2, this reader does not want to try the workflow, only to look. The front page has a button that opens the demo and signs in in the background; nobody has clicked through from there to a forecast for this story yet. A docs review of the front-page paths in November 2026 reported that the hosted demo opened on a login page with no instructions. A person who presents Chap to an outside audience needs the same thing: a demo that opens without an explained login and shows something convincing within a few minutes of a talk. Observed: the team has seen users who do this or want to. From issues #23 and #48.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-1311"
+      ],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 178,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L178"
+      }
+    },
+    {
+      "id": "adopter-judge-fit",
+      "reader": "prospective-user",
+      "goal": "find out what Chap is for, where it is more and less useful, and whether it fits our country, disease and data, before committing",
+      "status": "current",
+      "need": "observed",
+      "importance": "primary",
+      "context": "a prospective adopter",
+      "notes": "Adoption starts with someone judging whether Chap fits, often an implementer explaining it to a ministry. Committing staff time to a platform that does not fit the country's data or disease is costly, and material that does not say where Chap helps less sets expectations wrong. The site has pages about Chap and its motivation, but no page on what data, diseases and staff it needs or where it does not help. An implementation guide is being drafted. Observed: two respondents in the user survey of September 2026, as reported in the issue; not re-checked against the survey. From issues #20 and #21.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [
+        "the docs say what Chap is for and where it is less useful",
+        "the docs say what data, which diseases and what staff Chap needs",
+        "I can say whether Chap fits our country, disease and data"
+      ],
+      "jira": [],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 199,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L199"
+      }
+    },
+    {
+      "id": "trainer-run-workshop",
+      "reader": "trainer",
+      "goal": "run a course where every participant has a working setup and data, and ends with an evaluated first model they can show",
+      "status": "current",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "Capacity building is delivered through courses. Material from a workshop and from the webinar series is in the docs, but it is not kept as one maintained course a trainer can pick up (CLIM-526). Participants come with their own data and a decision in mind, and want to go from that data to an evaluated first model they can show stakeholders in the Modeling App; the first-evaluation stories use example data and stop before that (workshop notes, as reported in issue #18). Related to newcomer-first-eval and evaluate-own-data-without-python. Observed: the team has run courses like this before. From issue #19.",
+      "starts_at": [
+        {
+          "url": "https://chap.dhis2.org"
+        }
+      ],
+      "done_when": [],
+      "jira": [
+        "CLIM-526",
+        "CLIM-1371"
+      ],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 225,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L225"
+      }
+    },
+    {
+      "id": "reviewer-send-bulletin",
+      "reader": "alert-reviewer",
+      "goal": "send each organisation unit a bulletin with its own alerts and recommended actions, after previewing it",
+      "status": "planned",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "The weekly bulletin is how many programmes already communicate, and alerts that stay inside an app do not reach the districts. Bulletins were worked on for the Early Warning app (the Jira issues are closed, not done); where this lives now is open. Follows reviewer-review-alerts. Observed: a prediction section in the weekly bulletin was asked for on a country visit, as reported in the issue. From issue #8.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-1406",
+        "CLIM-1407",
+        "CLIM-1408"
+      ],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 246,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L246"
+      }
+    },
+    {
+      "id": "data-manager-intervention-covariate",
+      "reader": "data-manager",
+      "goal": "get intervention data (spraying, nets) into DHIS2 so a model can use it",
+      "status": "planned",
+      "need": "observed",
+      "importance": "secondary",
+      "notes": "A model cannot account for a campaign it never sees. Interventions as a concept in Chap are not designed yet (CLIM-1595). Related to covariate-from-ocs-to-modeling-app. Observed: one country's models missed a spraying campaign that was recorded only in a spreadsheet, as reported in the issue. From issue #28.",
+      "starts_at": [],
+      "done_when": [],
+      "jira": [
+        "CLIM-1595"
+      ],
+      "domain": "cross-domain",
+      "source": {
+        "file": "cross-domain.yaml",
+        "line": 262,
+        "url": "https://github.com/dhis2-chap/user-stories/blob/30d3c46e6a8778761a9ad39f47bab8beaa724a9d/cross-domain.yaml#L262"
+      }
+    }
+  ]
+}

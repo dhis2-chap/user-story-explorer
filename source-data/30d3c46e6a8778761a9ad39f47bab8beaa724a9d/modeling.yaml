@@ -1,0 +1,526 @@
+# User stories for the modeling platform: chap-core, chapkit, the SDKs and the
+# model examples. Modeling App stories are in modeling-app.yaml. Format: see
+# README.md.
+
+- id: newcomer-first-eval
+  reader: newcomer-model-developer
+  goal: get a first model running and evaluated with `chap eval`
+  need: observed
+  importance: primary
+  notes: >-
+    This is typically someone wanting to contribute models. Could be a master
+    student, someone at a workshop, or someone completely independent. We should
+    assume little prior knowledge and not high tech competence here. A data
+    scientist new to disease modeling also needs to learn the domain along the
+    way: seasonality, lagged climate effects, probabilistic forecasts and
+    evaluation by backtesting against baselines. Today the modeling docs start
+    from the platform, not from the domain (issue #1). Observed: participants
+    in the team's workshops and webinar series have done this as their first
+    step with Chap.
+  status: current
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      the example model trains and predicts on the reader's own computer,
+      outside Chap, and writes a predictions file
+    - >-
+      `chap eval` has finished without errors for that model on the example
+      dataset and written an evaluation file
+    - >-
+      the plot from the evaluation is open and shows the model's forecasts
+      against the observed cases
+  jira: [CLIM-374]
+
+- id: newcomer-set-up-computer
+  reader: newcomer-model-developer
+  context: >-
+    has a laptop with Windows, macOS or Linux; has not used a terminal, git or
+    a Python or R environment before
+  goal: >-
+    set up my own computer with a terminal, git, a Python or R environment and
+    Chap, so that I am ready to run a first model
+  why: >-
+    so that the first model is about the model and not about my computer
+  status: current
+  need: observed
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      the docs say what I need to install and in which order, for Windows,
+      macOS and Linux
+    - I have a terminal where the commands in the docs work (WSL on Windows)
+    - >-
+      git is installed, and I have cloned a repository from GitHub and pushed
+      a change to my own fork
+    - >-
+      I have a working environment for the language I use: uv for Python or
+      renv for R
+    - the `chap` command runs in my terminal
+  notes: >-
+    Comes before newcomer-first-eval and r-model-first-eval, which assume a
+    computer that is already set up. The docs have this as course material:
+    the webinar series of January 2026 has pages on the terminal, git and
+    GitHub, virtual environments and installing Chap, for Windows through
+    WSL, macOS and Linux. They are written as sessions of a course, and
+    whether a reader finds them from the front page has not been checked. The
+    planning notes for that series set no minimum requirements for
+    participants and asked for setup guides for each operating system.
+    Observed: a webinar participant working in RStudio on Windows needed three
+    weeks of help on the community forum to get the R example model evaluated
+    (January 2026).
+
+- id: wrap-existing-model
+  reader: experienced-modeller
+  context: may or may not use an AI agent; the docs alone must be enough
+  need: observed
+  importance: primary
+  notes: >-
+    This could be anyone that has developed their own model that is currently
+    not compatible with Chap. This person might not have high tech competence.
+    Could be using AI agent, but should also be possible to do this without.
+    Observed: the team has been in contact with several people who wanted to
+    do this with their own model.
+  goal: wrap an existing model and evaluate it
+  status: current
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      the docs say what Chap needs from a model: the train and predict steps,
+      the data format in and the predictions format out
+    - >-
+      the docs say which changes to my own code may be needed, for example
+      splitting training and prediction into two steps
+    - >-
+      my own model, in the language it is written in, trains and predicts
+      through the interface Chap expects
+    - >-
+      `chap eval` has finished without errors for my model on an example
+      dataset and written an evaluation file
+    - >-
+      when something in my model does not fit, the error or the docs tell me
+      what to change
+  jira: [CLIM-373]
+
+- id: modeller-own-model-in-local-app
+  reader: experienced-modeller
+  context: >-
+    has a model of their own that already runs through `chap eval`; has Docker
+  goal: >-
+    get my own model into a Modeling App running on my own computer and see
+    its evaluation there
+  why: >-
+    to see the model in the plots and next to the baselines, as the people who
+    will use it see it, while I am still improving it
+  status: proposed
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - Chap, a demo DHIS2 and the Modeling App are running on my own computer
+    - my own model can be selected in the Modeling App
+    - >-
+      an evaluation of my model on the demo data has finished, and I have
+      opened its plots in the app
+    - after I changed the model's code, a new evaluation uses the changed model
+    - >-
+      the docs say how to do this for a model that is not on the Model
+      Marketplace
+  jira: [CLIM-301]
+  notes: >-
+    Continues wrap-existing-model, which ends with the model running through
+    `chap eval` on the command line; developer-publish-to-marketplace starts
+    from a model that is ready to share. Nothing in between covers seeing
+    one's own model in the app. Two older sources ask for it: the notes behind
+    CLIM-430 say modellers use the app because it is the best place to see the
+    plots of a model they are building, and the planning notes for the webinar
+    series of January 2026 asked for a guide to getting one's own model into
+    the Modeling App (CLIM-301, closed in May 2026). Unsure: the notes behind
+    CLIM-430 also say modellers are not the app's main target group and may be
+    pointed to the command line for plots instead, so whether we mean to
+    support this is open. What the docs say today has not been checked.
+    try-chap-with-demo-dhis2 gives the local stack this story builds on.
+
+- id: install-chap-with-dhis2
+  reader: implementer
+  goal: >-
+    install Chap next to DHIS2 and install the models I want from the Model
+    Marketplace
+  need: observed
+  importance: primary
+  notes: >-
+    Typically someone wanting to setup Chap themselves for playing around with
+    it or demoing it, but could also be someone wanting this for more
+    production-ready setup. Also covers a staging server that is not the
+    country's HMIS (was install-staging-stack): most countries that have
+    started with Chap installed chap-core and the Modeling App on a separate
+    climate and health DHIS2 instance, and one country team named a staging
+    instance as a requirement. Getting climate data in is
+    covariate-from-ocs-to-modeling-app; taking Chap into use for the
+    country, on the same machine as the HMIS or on another one, is
+    install-next-to-existing-hmis. Installing models was its own story,
+    implementer-install-update-models, merged in here on 2026-12-11 because
+    nobody installs Chap without models; moving a model to a newer version
+    went to operator-upgrade-stack in cross-domain.yaml. Today models are
+    installed from the command line. Seeing the marketplace and the installed
+    versions in the Modeling App is planned (CLIM-1135) and not required here.
+    Observed for the models: two respondents in the user survey of September
+    2026 asked to add a model from the app. From issue #11.
+  status: current
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      one page in our docs is the entry point, and it says what I need before
+      I start and which DHIS2 versions are supported
+    - chap-core is running, and DHIS2 is connected to it
+    - the Modeling App opens in DHIS2 and shows that it has contact with Chap
+    - the docs say how to see which models the Model Marketplace offers
+    - >-
+      the models I chose from the Model Marketplace are installed and can be
+      selected in the Modeling App
+    - I can see which version of each model is installed
+    - >-
+      a test evaluation with one of those models runs to the end on data in my
+      DHIS2
+    - >-
+      the docs say how to set this up on a server as a staging instance that
+      other people can reach, and send me to the DHIS2 installation guide and
+      back if I have no DHIS2 yet
+    - >-
+      the docs say what is different for a production setup, and where to go
+      for upgrades
+  jira: [CLIM-1085, CLIM-1135]
+
+- id: chap-core-first-pr
+  reader: contributor
+  goal: set up a dev environment and open a first PR
+  need: observed
+  importance: primary
+  status: current
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      one page in our docs is the entry point for contributors, and it is easy
+      to find from the front page
+    - >-
+      I have a clone of chap-core with the dependencies installed, by following
+      the docs on my own operating system
+    - '`make lint` and `make test` pass on my machine before I change anything'
+    - I know where in the code my change belongs, from the code overview
+    - >-
+      I have opened a pull request that follows the template, and its checks
+      pass in CI
+    - I know how my pull request will be reviewed and what happens next
+  jira: [CLIM-374]
+  notes: >-
+    Someone who wants to change the platform code itself, not write a model.
+    Could be a new member of the team, a developer at a partner or someone
+    independent. Observed: developers at two country HISP groups and several
+    master students have opened first pull requests (2025 to 2026). A student's
+    pull request from a fork got no CI and waited three months for review, and a
+    new team member found broken links and the wrong base branch in the
+    contributor guide (CLIM-616).
+
+# --- Stories for chap-devops (added 2026-11-11, accepted the same day) ---
+
+- id: try-chap-with-demo-dhis2
+  reader: prospective-user
+  goal: >-
+    run Chap with a demo DHIS2 on my own computer and make a first forecast in
+    the Modeling App
+  why: >-
+    to see what Chap does and learn the workflow before anyone sets it up for
+    real
+  context: >-
+    has a laptop with Docker that can give it 8 GB of memory; no Python, no
+    DHIS2 of their own; may be helped by an AI assistant
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - the Modeling App opens in the local DHIS2 and lists at least one model
+    - an evaluation of that model on the demo data has finished
+    - a forecast for the coming three months is shown in the Modeling App
+    - the setup can be thrown away and rebuilt without touching anything else
+  notes: >-
+    Asked for by the maintainer of chap-devops, so that the chap-devops route
+    for learners is checked like the other stories. Typical readers are a
+    student, a workshop participant or a public health person (chap-devops
+    docs/ai.md). Also covers a developer or implementer trying the stack on
+    their own machine (was install-local-stack). GeoService in the local stack is not
+    required: nobody outside the team has been seen running it there. This
+    person neither builds models nor works for a country yet. Observed: a community member could not
+    connect the Modeling App to chap-core by hand on their own laptop, got
+    stuck on the route and the app settings, and succeeded with a one-command
+    Docker setup with a demo database (community forum, July to August 2026). Seen with docker-dhis2-core, not with
+    chap-devops.
+
+- id: r-model-first-eval
+  reader: newcomer-model-developer
+  goal: >-
+    start a new forecasting model in R and have Chap train, predict with and
+    evaluate it, without installing Python
+  context: knows R; has Docker; does not know Python
+  status: current
+  need: observed
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - the model project builds into an image with Docker
+    - the model registers with a running chap-core
+    - a backtest of the model has finished
+  notes: >-
+    Asked for by the maintainer of chap-devops. `chap-devops models new` has R
+    templates (shell-r, mlproject-r and variants with tidyverse or INLA).
+    Observed: a webinar
+    participant working in RStudio on Windows needed three weeks of help on the
+    community forum to get the R example model evaluated (January 2026). Nobody
+    has been seen using a route without Python.
+
+- id: evaluate-own-data-without-python
+  reader: analyst
+  goal: >-
+    evaluate and compare two models on my own dataset with `chap eval`, without
+    installing Python or R
+  context: >-
+    works on the command line, not in the Modeling App; has a CSV of case
+    counts and covariates; has Docker
+  status: current
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - there is one evaluation file for each model
+    - there is a table comparing the two models
+  notes: >-
+    Asked for by the maintainer of chap-devops. Overlaps
+    newcomer-first-eval, which uses `chap eval` from a Python setup; this one
+    is the reader's own data and no local Python. None of the ten readers
+    fits well, and several could do this; the analyst is the closest.
+
+- id: implementer-backup-restore
+  reader: implementer
+  goal: back up a Chap deployment and restore it on the same or a new server
+  status: current
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      after a restore, evaluations, prediction setups and installed models are
+      there as they were at the backup
+    - a DHIS2 that is part of the deployment is restored with its database
+  notes: >-
+    Asked for by the maintainer of chap-devops.
+
+- id: chap-core-change-against-models
+  reader: contributor
+  goal: >-
+    run my chap-core checkout against real model services to test a change end
+    to end
+  status: current
+  need: observed
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - the model services register with my chap-core
+    - a backtest started from my chap-core finishes on them
+  notes: >-
+    Asked for by the maintainer of chap-devops. Follows on from
+    chap-core-first-pr. Observed: developers in the team do this when they
+    change chap-core.
+
+- id: modeling-app-dev-with-chap
+  reader: contributor
+  context: develops the Modeling App
+  goal: >-
+    connect the DHIS2 I develop against to a local chap-core with models, so the
+    Modeling App reaches Chap
+  status: current
+  need: observed
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - the `chap` route of my DHIS2 points at the local chap-core
+    - the Modeling App in my DHIS2 lists the local models
+  notes: >-
+    Asked for by the maintainer of chap-devops. Observed: a new contributor found the guide for running the
+    Modeling App against a local DHIS2 and chap-core confusing and rewrote it
+    (chap-core PR 538, August 2026), and a new team member had asked for the
+    same setup a year earlier.
+
+- id: developer-publish-to-marketplace
+  reader: experienced-modeller
+  goal: submit my working model to the Model Marketplace as an installable version
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      the docs say what a model must have before it can be listed, and what is
+      checked when it is reviewed
+    - I submitted my model by following the docs
+    - the docs say how I publish a new version later
+  jira: [CLIM-1373]
+  notes: >-
+    Continues wrap-existing-model: that story ends with the model running
+    through Chap on the developer's machine, this one ends with the model
+    submitted to the marketplace. Review, listing and others installing it are
+    outside this story. How a developer goes from a working model to the
+    marketplace was an open question when the model developer path was decided
+    (CLIM-1373). Observed: the team has seen users who do this or want to. A
+    docs review of the marketplace pages in November 2026 found that the docs
+    tell authors three things chap-core does not do.
+    The chap-core page on packaging and publishing ends at a container image
+    and does not mention the marketplace; the submission rules are in the
+    marketplace repository. A modeller in a country who adapts a model built
+    elsewhere needs the same path to share the improvement back: at the DHIS2
+    Climate & Health Academy 2026 a country team presented a model adapted
+    from another country's model (as reported in issue #12, not re-checked).
+    From issue #10.
+
+- id: researcher-benchmark-model
+  reader: experienced-modeller
+  context: a researcher with a model of their own
+  goal: >-
+    run my model on shared benchmark datasets and see it next to the baselines
+    and other models
+  status: current
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - the docs say where the shared benchmark datasets are and how to get them
+    - >-
+      I ran my model and the built-in baselines on one of those datasets with
+      `chap eval` on my own machine
+    - >-
+      I compared the results and can say how my model does next to the
+      baselines on that dataset
+  jira: [CLIM-1348]
+  notes: >-
+    A researcher's first question is how their model compares. Shared datasets
+    and baselines make the answer comparable across groups. This can be done
+    with the command line today: the datasets the team benchmarks on are in a
+    public repo (dhis2/climate-health-data), and `chap eval` runs a model and
+    the baselines on them. The docs do not describe this path yet. Showing a
+    model against baselines in the Modeling App is built (CLIM-1348). Seeing
+    the result next to other groups' models on the team's benchmarking server
+    is not part of this story. Continues wrap-existing-model. From issue #32.
+
+- id: contributor-add-metric-or-plot
+  reader: contributor
+  context: wants to add a metric or a plot, not change the rest of chap-core
+  goal: >-
+    add an evaluation metric and an evaluation plot and see them in
+    evaluations
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      the docs say where a new metric and a new evaluation plot go in
+      chap-core and how each is registered
+    - I added a metric by following the docs and saw its value in an evaluation
+    - I added a plot by following the docs and saw it for an evaluation
+    - >-
+      the docs say what it takes for the metric or plot to show up in the
+      Modeling App
+  notes: >-
+    What counts as a good forecast differs by decision, so metrics and plots
+    have to be addable without changing the core. chap-core has contributor
+    pages on custom metrics, metric plots and backtest plots, and the Modeling
+    App has a Learn page on adding a metric, plot or threshold strategy;
+    nobody has followed them from start to end for this story yet. Related to
+    chap-core-first-pr. Observed: tutorial feedback and a session at the DHIS2
+    Climate & Health Academy 2026, as reported in the issue. From issue #33.
+
+- id: researcher-evaluate-on-simulated-data
+  reader: experienced-modeller
+  context: a method researcher
+  goal: >-
+    evaluate models on simulated data with known ground truth to see whether
+    they recover what was planted
+  status: planned
+  need: observed
+  notes: >-
+    On real data nobody knows the truth a model should find. Simulated data
+    with a planted effect shows whether a method can recover it. `chap
+    simulate` writes a dataset from a simulation model, and `chap eval` runs
+    on it; the reference page says so. How to read the evaluation against
+    what was planted is not described. Planned and not current because the
+    team has not tried this from end to end. Related to
+    evaluate-own-data-without-python. Observed: people have told the team
+    they want this. From issue #34.
+
+- id: analyst-run-report-analysis
+  reader: analyst
+  context: works outside forecasting
+  goal: >-
+    run a descriptive analysis (e.g. suitability) on DHIS2 data through Chap
+    and get a report
+  status: planned
+  notes: >-
+    Not every climate-health question is a forecast. Descriptive analyses such
+    as suitability use the same data and the same platform. What exists today
+    is narrower: `chap report` trains a model on a CSV file and runs the
+    model's own report step to a PDF. It does not read from DHIS2, and no
+    suitability analysis is described in the docs. From issue #43.
+
+- id: modeller-tune-model
+  reader: experienced-modeller
+  goal: >-
+    have Chap tune my model's options against held-out data so that the final
+    evaluation stays untouched
+  status: planned
+  notes: >-
+    Tuning on the data used for the final evaluation overstates skill.
+    Chap can tune a model's options on the training data of a run, before the
+    backtest: in `chap eval`, in the REST API and as "Tune automatically" in
+    the Modeling App (from chap-core 2.9.0), and the Learn page on
+    configurations and tuning explains it. What is missing is a test set kept
+    aside for a final evaluation: the modeller sees the backtest every time
+    and can change the model and run again on the same periods. Related to
+    evaluate-own-data-without-python. From issue #16.
+
+- id: analyst-share-evaluation-without-data
+  reader: analyst
+  context: "works in a country, together with the model's developer"
+  goal: >-
+    send the developer, or another country, the evaluation of a model on our
+    data, complete enough to re-analyse (forecasts, truth, model version,
+    configuration, splits), without sending the dataset
+  status: proposed
+  notes: >-
+    When models move to the data, the developer never sees how the model did
+    unless the country can send results back without the data. `chap eval`
+    writes a file with the forecasts, the observed values for the test
+    periods, population, the model name, version and configuration, and the
+    splits. By default it also holds six years of historical case counts for
+    each location; `--historical-context-years 0` leaves those out. The file
+    never holds the covariates. The Modeling App has no download of this
+    file: it offers the dataset as CSV and the metrics. Related to
+    evaluate-own-data-without-python and developer-publish-to-marketplace.
+    From issue #47.
+
+- id: integrator-drive-chap-by-api
+  reader: contributor
+  context: "has scripts or a pipeline of their own; calls Chap, does not change it"
+  goal: >-
+    start evaluations and predictions on a running Chap from my own scripts or
+    pipeline
+  status: current
+  jira: [CLIM-772]
+  notes: >-
+    Teams with their own pipelines want to call Chap from code. The REST API
+    has endpoints to start evaluations and predictions, and chap-core has
+    pages on the web API that call themselves limited. A client SDK and CLI
+    are proposed (CLIM-772) and not required here. Related to caps-pipeline.
+    From issue #36.

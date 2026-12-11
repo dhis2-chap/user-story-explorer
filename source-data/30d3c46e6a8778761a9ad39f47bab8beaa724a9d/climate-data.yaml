@@ -1,0 +1,100 @@
+# User stories for climate data. Format: see README.md.
+#
+# US-A to US-E are copied from section 4 of open-geo-service
+# docs/project_description.md, so they exist in both places for now. The
+# starting pages were picked from the GeoService docs and have not been checked by
+# the climate team.
+
+- id: ocs-scheduled-climate-import  # US-A
+  reader: data-manager
+  goal: >-
+    import daily temperature and precipitation data into DHIS2 at a user-defined
+    scheduled interval (e.g. nightly), automatically aggregated to org units
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+  done_when:
+    - >-
+      daily temperature and precipitation values are in DHIS2 as data elements
+      for every org unit at the level I chose
+    - the import runs again at the next scheduled time without manual steps
+    - I can see when the last import ran and whether it succeeded
+    - when an import fails, I am told what went wrong and can run it again
+  notes: >-
+    Observed: a country team asked for scheduled import of climate data as a
+    step towards scheduled predictions (CLIM-646), and an implementer reported
+    that keeping climate data up to date by hand in the Climate App is slow and
+    hard to maintain (CLIM-93). Seen with the Climate App and climate-tools, not
+    yet with GeoService.
+
+- id: ocs-population-import  # US-B
+  reader: data-manager
+  goal: >-
+    import population data for the current year, automatically aggregated to org
+    units
+  status: current
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+
+- id: ocs-population-on-maps  # US-C
+  reader: analyst
+  goal: >-
+    visualise high-resolution population data on DHIS2 Maps with styles adapted
+    to the population density of the country
+  status: planned
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+
+- id: ocs-preview-before-import  # US-D
+  reader: analyst
+  goal: >-
+    preview climate data for an org unit of interest before importing it to
+    DHIS2
+  status: current
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+
+- id: ocs-custom-processing-step  # US-E
+  reader: data-manager
+  goal: >-
+    add a custom pre- or post-processing step (e.g. calculate consecutive rainy
+    days) before importing the result to DHIS2
+  status: current
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+
+- id: data-manager-local-dataset
+  reader: data-manager
+  goal: >-
+    bring a national or locally produced dataset into GeoService alongside the
+    global ones and keep it current
+  status: current
+  need: observed
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+  jira: [CLIM-812]
+  notes: >-
+    National meteorological services and programmes hold data that is better
+    locally than the global products. Without a way in, a country depends on
+    global sources only. The docs have a page on adding a custom dataset as a
+    plugin, with a national meteorological service as its example; taking a
+    plain local file as a source is not built (CLIM-812). Related to
+    ocs-custom-processing-step and ocs-scheduled-climate-import. How important
+    this is has not been decided by the climate data team. Observed: the issue
+    ties the request for local files as an ingestion source (CLIM-812) to one
+    country's air quality data; not re-checked. From issue #27.
+
+- id: data-manager-try-geoservice-demo
+  reader: data-manager
+  goal: try GeoService on a public demo before installing anything
+  status: planned
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+  jira: [CLIM-1468, CLIM-1497]
+  notes: >-
+    A data manager can judge the tool in minutes on a demo, where installing
+    it takes far longer. A demo instance is being set up (CLIM-1468). Related
+    to ocs-preview-before-import. How important this is has not been decided
+    by the climate data team. From issue #42.

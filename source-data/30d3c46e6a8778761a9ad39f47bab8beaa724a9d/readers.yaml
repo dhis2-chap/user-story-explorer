@@ -1,0 +1,102 @@
+# The readers the stories are written for. Ten readers, set on 2026-12-10 by
+# merging the reader names used in the story files, after the story ideas from
+# the team were gone through. Every story's `reader` is one of these keys;
+# detail about the person in one story goes in that story's `context`. The
+# list gets a last look in the final check of the stories and can still
+# change.
+#
+# Keep entries short and based on evidence (Jira persona issues, meeting notes,
+# workshops), not on guesses about people.
+
+- key: newcomer-model-developer
+  name: Newcomer model developer
+  description: >-
+    Wants to get a first model running and evaluated with Chap, in Python or
+    R, with little prior knowledge of the platform and not necessarily high
+    technical skill.
+  typical: a master student, a workshop participant, or someone independent
+  evidence: [CLIM-374]
+
+- key: experienced-modeller
+  name: Experienced modeller
+  description: >-
+    Has a model of their own, built outside Chap, and wants to make it work
+    with Chap, evaluate and tune it, compare it with other models and publish
+    it; may use an AI agent, but must be able to do it without one.
+  typical: a researcher or a modelling team in a country or a partner
+  evidence: [CLIM-373]
+
+- key: contributor
+  name: Contributor
+  description: >-
+    Works with the platform's code or interfaces rather than with a model:
+    changes chap-core or the Modeling App, adds a metric or a plot, or calls
+    Chap's API from their own scripts or pipeline without changing Chap. The
+    last one, the integrator, is more technical than the implementer and is
+    not the same role.
+  typical: a new team member, a developer at a partner, or a student
+  evidence: [CLIM-374]
+
+- key: implementer
+  name: Implementer
+  description: >-
+    Sets up Chap, the Modeling App and GeoService next to DHIS2, for a demo, a staging
+    server or production, installs and updates models, and keeps the
+    installation running, backed up and upgraded.
+  typical: a DHIS2 implementer, HISP devops person or country IT staff
+  evidence: [CLIM-924, CLIM-807]
+
+- key: data-manager
+  name: Data manager
+  description: >-
+    Gets climate, population and other data into DHIS2, through GeoService where it
+    applies, on a schedule and with the processing the country needs.
+  evidence: [open-geo-service docs/project_description.md]
+
+- key: analyst
+  name: Analyst
+  description: >-
+    Works in the Modeling App or DHIS2 for the country's sake: checks the
+    data, sets up and judges evaluations, sets the rules for signals, follows
+    a model in production and promotes a model to a prediction setup; at the
+    MOH, a disease programme or a partner, not necessarily a modeller.
+  evidence: [CLIM-430, capacity-building meeting notes 2026-11-04]
+  open: >-
+    Sixteen stories have this reader. Whether the analyst with the disease
+    programme, or the modeller at the MOH, should be a reader of their own is
+    for the final check, and for someone who knows who does this work in the
+    countries. If the reader is split, programme-set-signal-thresholds and
+    analyst-judge-alert-performance are the candidates to move, to the alert
+    reviewer or to a new reader.
+
+- key: decision-maker
+  name: Decision maker
+  description: >-
+    Sees this period's prediction or signal for their area and decides whether
+    to act on it; does not judge models.
+  typical: a district health officer or a programme manager
+  evidence: [CLIM-1619]
+
+- key: alert-reviewer
+  name: Alert reviewer
+  description: >-
+    Reviews the signals of a forecast before they go out, and sends what was
+    accepted on to the people who act.
+  typical: a surveillance officer
+  evidence: [CLIM-1750]
+
+- key: prospective-user
+  name: Prospective user
+  description: >-
+    Does not use Chap yet and wants to see what it does or judge whether it
+    fits, by looking at a demo, trying it on their own computer or reading
+    about it.
+  typical: >-
+    someone at a ministry, a funder or a partner, a HISP lead, or a student
+    or public health person trying Chap for the first time
+
+- key: trainer
+  name: Trainer
+  description: >-
+    Runs a course or workshop on Chap and needs every participant to have a
+    working setup and data.

@@ -1,0 +1,296 @@
+# User stories for people using the Modeling App in a country. The readers here
+# work in the app for the country's sake; the people building or installing the
+# platform are in modeling.yaml. Format: see README.md.
+
+- id: analyst-start-evaluation
+  reader: analyst
+  goal: >-
+    choose the outcome to predict, relevant covariates for my case and the
+    candidate models, and start an evaluation of them
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      I can tell from the models' descriptions which of them suit my data and
+      my case, and what characterises each
+    - an evaluation is running for every candidate model on my data
+    - the app shows for each model when its evaluation has finished or failed
+  jira: [CLIM-430]
+  notes: >-
+    From the capacity-building meeting on 2026-11-04: the first
+    thing this person does is pick what to predict, which covariates and which
+    models. Written as an outcome, not as today's screens, so it stays true if
+    the flow is simplified (CLIM-1752). How models get configured, by hand,
+    defaults or HPO, is open; the story must not assume either. Choosing the
+    candidates comes first: the older notes behind CLIM-430 say this person
+    wants to know which model fits the data, which fits the use case and what
+    each model's characteristics are. Whether the descriptions the app shows
+    today are enough for that has not been checked. Observed: on the
+    community forum an evaluation failed because the dataset had too little data
+    (February 2026), and in a user test in December 2026 two implementers were
+    unsure which periods, data elements, covariates and model configurations to
+    choose. The outcome is usually a disease, but the workflow is not specific
+    to malaria and dengue: a country asked about nutrition and facility
+    consumption at the DHIS2 Climate & Health Academy 2026 (as reported in
+    issue #44).
+
+- id: analyst-judge-evaluations
+  reader: analyst
+  context: at the MOH
+  goal: >-
+    see whether any of the evaluated models is good enough for my decision, and
+    promote it to a prediction setup if it is
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      every model is shown against the baselines, and the docs say what the
+      comparison means
+    - >-
+      I can tell which model, if any, to promote, and the app lets me promote
+      it
+  jira: [CLIM-430]
+  notes: >-
+    This may be a modeller. May be a different person from the one who started
+    the evaluation. Judging a model means comparing it with the baselines, and
+    "good enough" depends on the decision (principles score-needs-baseline and
+    good-enough-depends-on-decision). This is about the model, from a
+    backtest; judging one period's forecast is the decision maker's story in
+    cross-domain.yaml. Observed: participants in two country trainings
+    (November 2026) asked to see how well a model does in each org unit and
+    could not read the evaluation plot (CLIM-2010, CLIM-2011), and a country
+    team earlier said it was hard to know when an evaluation is good enough.
+    Promoting a model to a prediction setup has not been observed. Finding the
+    weak areas was also asked for by the audience in the Chap deep-dive at the
+    DHIS2 Climate & Health Academy 2026, from a country with about 450 units
+    (issue #29); today the areas are sorted by name only, and finding the
+    worst ones is not built. A programme team may also want to compare the
+    candidate models together in a session and agree which to use (issue #24).
+    The same evaluations can answer a more strategic question before anything
+    is operated: does climate data help here, and which target is predictable
+    at all (issue #30).
+
+- id: analyst-diagnose-failed-job
+  reader: analyst
+  goal: >-
+    find out why an evaluation or prediction job failed and what to do about
+    it, and send one debug file to support, knowing what is in it
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - the app shows that the job failed, with a message I can read
+    - >-
+      I can tell whether the problem is in my data, in the model or in the
+      platform
+    - the message or the docs say what to try next
+    - >-
+      I downloaded the debug file for the failed job with "Download debug
+      info", and the docs say what is in it and whether it can hold data
+      values
+    - the docs say where to send the file to get help
+  jira: [CLIM-1227, CLIM-1206, CLIM-1203]
+  notes: >-
+    This may be the in-country maintainer and not the analyst. The debug file
+    exists (CLIM-1227), and the app has a log view and a Learn page for when a
+    job fails. The app warns that the logs may contain data values and that
+    the file should be checked before sharing. A failed job also offers
+    "Download request", which is another file and can hold the data itself.
+    Telling a data problem from a model or platform problem is only partly
+    there: a model configuration and a dataset are not checked against each
+    other before a job runs (CLIM-1203, CLIM-1206). Observed: three
+    respondents in the user survey of September 2026 named reliability as
+    their main difficulty, and on the community forum an evaluation failed
+    because the dataset had too little data (February 2026). From issue #6.
+
+- id: analyst-inspect-data-completeness
+  reader: analyst
+  goal: >-
+    see how complete a dataset is by period, location and variable before I
+    evaluate on it, with a real zero told apart from a missing report
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      I opened a saved dataset in the Modeling App and saw how complete each
+      variable is, period by period
+    - >-
+      I can see which periods and variables have missing values, and which
+      locations are missing in a period I choose
+    - a zero that was reported is shown differently from a value that is missing
+    - >-
+      the docs say how completeness is measured and how much missing data is
+      too much for an evaluation
+  jira: [CLIM-1353, CLIM-1309, CLIM-1308]
+  notes: >-
+    This may be the data manager and not the analyst. Gaps and unreported
+    zeros in case data decide whether an evaluation means anything, and they
+    stay invisible until a job fails or a result looks odd. The dataset page
+    is built (CLIM-1309), and the Learn page on datasets says how completeness
+    is measured, but not how much missing data is too much. Following
+    completeness over time for a model in production (CLIM-1308) belongs with
+    analyst-monitor-live-model. Observed: on the community forum an evaluation
+    failed because the dataset had too little data (February 2026). From issue
+    #7.
+
+- id: analyst-monitor-live-model
+  reader: analyst
+  goal: >-
+    see over time whether the model in production still performs as its
+    evaluation promised
+  status: current
+  need: observed
+  jira: [CLIM-636, CLIM-667, CLIM-1308]
+  notes: >-
+    This may be the person who operates the installation and not the analyst.
+    A model chosen on past data can get worse when reporting or transmission
+    changes. A monitoring view that compares the metric from the evaluation
+    with the metric on predictions over time is built (CLIM-667) and has a
+    Learn page. Being warned when the model gets worse was part of the idea
+    and is not built. Observed: users have told the team in feedback that
+    they want this. From issue #5.
+
+- id: analyst-judge-alert-performance
+  reader: analyst
+  goal: >-
+    judge a model by how its alerts would have performed (false alarms and
+    missed outbreaks), not only by a forecast score
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      I opened an evaluation in the Modeling App and saw metrics based on
+      alerts for its model, next to a baseline model
+    - >-
+      I can tell how often a model would have given a false alarm and how
+      often it would have missed an outbreak over the evaluated periods
+    - >-
+      the docs say how an outbreak and an alert are defined for these metrics,
+      and what threshold they use
+  jira: [CLIM-1041, CLIM-1137]
+  notes: >-
+    A disease programme asks how many false alarms and missed outbreaks a model
+    would have given, not what its forecast score is. Metrics based on alerts
+    are built (CLIM-1041, CLIM-1137): an evaluation has an outbreak detection
+    view that shows rates such as sensitivity, for one evaluation at a time
+    and after a signal policy is chosen, and a Learn page explains them. It
+    shows rates, not the number of false alarms and misses. Sits next to
+    analyst-judge-evaluations, which is about forecast scores. If
+    a response prevents an outbreak, the alert looks like a false alarm unless
+    what was done is on record; a response action can be set for each level of
+    a signal policy (CLIM-1891, CLIM-1892), but recording what was actually
+    done is not built (issue #39). Observed: a malaria programme asked this
+    question at the DHIS2 Climate & Health Academy 2026. From issue #25.
+
+- id: analyst-learn-to-read-evaluation
+  reader: analyst
+  context: has no machine learning background
+  goal: >-
+    learn what a backtest, the metrics and the baselines tell me, from guidance
+    in the place where I meet them
+  status: current
+  need: observed
+  jira: [CLIM-1704]
+  notes: >-
+    Analysts are asked to choose a model from backtests, metrics and baselines
+    they were never taught to read. analyst-judge-evaluations assumes the
+    reader can read them; this story is about learning to. The Modeling App
+    has Learn pages on backtests, reading evaluation results, the metrics and
+    the baseline models, opened from the place where each is shown; how well
+    they teach has not been judged. Observed: the need
+    came up in team meetings, in the webinar series (CLIM-1704) and in the
+    session on in-app guides at the DHIS2 Climate & Health Academy 2026; the
+    sources were collected with AI help and not re-checked one by one. From
+    issue #17.
+
+- id: programme-set-signal-thresholds
+  reader: analyst
+  context: works with the disease programme
+  goal: >-
+    set the rule behind the outbreak threshold, the signal levels and how
+    likely a forecast must be to cross the threshold before a signal is raised
+  status: current
+  need: observed
+  jira: [CLIM-1585, CLIM-1458, CLIM-971]
+  notes: >-
+    A forecast becomes a warning only once someone has decided what level
+    counts as an outbreak. In the Modeling App the analyst creates a signal
+    policy with a threshold strategy, levels and a minimum probability, and
+    the Learn pages "Thresholds" and "Signal policies" explain them; this is
+    read from the source of the app, not tried in a running one. The threshold
+    is computed per organisation unit and period from past cases by the chosen
+    strategy; typing in a threshold for one district is not supported as far
+    as we know. Comes before reviewer-review-alerts. Observed: two respondents
+    in the user survey of September 2026, and country feedback asking for
+    several alert levels (CLIM-1585), as reported in the issue. From issue #3.
+
+- id: analyst-export-model-input
+  reader: analyst
+  goal: export the harmonised dataset the Modeling App would send to a model
+  status: current
+  notes: >-
+    This may be a researcher and not the analyst. An evaluation in the
+    Modeling App has a download that includes its dataset as CSV: the whole
+    harmonised dataset as Chap stored it, one row per region and period. It is
+    not the exact files a model gets for each split of a backtest, and it
+    leaves out covariates Chap generates itself. A saved dataset cannot be
+    downloaded from its own page, only through an evaluation. Related to
+    analyst-start-evaluation. From issue #35.
+
+- id: analyst-evaluate-as-in-operation
+  reader: analyst
+  goal: >-
+    see how a model would have performed with only what was on hand when each
+    forecast was made: forecast climate, not observed, for the forecast
+    window, and case data as late and incomplete as it then was
+  status: planned
+  notes: >-
+    A backtest that is given observed weather, or case data as later
+    corrected, overstates what the model can do in operation, and an oversold
+    model costs a ministry's trust. The climate part is partly there: the
+    evaluation form lets the analyst choose how future weather is provided and
+    warns when observed weather is used. The choices are statistical
+    (climatology, damped persistence, a time series model), not the forecast
+    climate that was issued at the time. Nothing handles reporting delay.
+    Related to analyst-judge-evaluations. From issue #46.
+
+- id: implementer-assign-roles
+  reader: implementer
+  goal: >-
+    decide who may create datasets, run evaluations, promote models and review
+    signals, through DHIS2 authorities
+  status: planned
+  need: observed
+  jira: [CLIM-1313]
+  notes: >-
+    Creating datasets, promoting a model and reviewing signals are different
+    responsibilities. Today there is one authority, F_CHAP_MODELING_APP: a
+    user who has it can do everything in the app. A permissions model for
+    Chap and the Modeling App is not designed yet (CLIM-1313). Observed: countries ask for separate user
+    profiles, as reported in the issue from country requirement notes. From
+    issue #37.
+
+- id: data-manager-metadata-report
+  reader: data-manager
+  goal: >-
+    share a report of which data we hold and how much, without sharing the
+    data
+  status: proposed
+  notes: >-
+    Partners and modellers need to know what data exists before there can be
+    any agreement to share it. Suggested from inside the team; no user has
+    asked for it as far as we know. From issue #40.

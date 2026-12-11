@@ -1,0 +1,273 @@
+# User stories that span several domains, for example someone setting up
+# open-geo-service and chap-core together. Format: see README.md.
+
+- id: install-next-to-existing-hmis
+  reader: implementer
+  context: >-
+    works at a ministry that already runs DHIS2 as its HMIS; may put Chap on
+    the same machine as the HMIS or on another one, for example a staging
+    server
+  goal: >-
+    add chap-core, the Modeling App and GeoService to the DHIS2 our country
+    uses, on the same machine as the HMIS or on another one, and have the
+    Modeling App ready for an analyst
+  status: current
+  need: observed
+  starts_at:
+    - url: https://chap.dhis2.org
+    - url: https://open-geo-service.dhis2.org
+  done_when:
+    - >-
+      one page in our docs is the entry point, and it says what to add to an
+      existing DHIS2
+    - >-
+      the docs say how to run Chap on the same machine as the HMIS and on
+      another machine or a staging server, and how the connection is secured
+      with an API token when it is on another one
+    - >-
+      the Modeling App is installed in the existing DHIS2 and lists at least
+      one model installed from the Model Marketplace
+    - climate data from GeoService is in DHIS2 as data elements
+    - the docs say which versions of DHIS2, chap-core and GeoService work together
+    - >-
+      no existing data or metadata in the HMIS was changed; only the app, a
+      route and new data elements were added
+  jira: [CLIM-924, CLIM-807]
+  notes: >-
+    Split out of the old install-full-stack story on 2026-11-10. This is
+    taking Chap into use for the country: DHIS2 is already there and is the
+    country's HMIS, so the reader cannot reinstall it or experiment on it.
+    Chap can go on the same machine as the HMIS or on another one; many
+    countries choose another machine or a staging server, and both are
+    supported, with an API token on the connection when chap-core is reached
+    from outside. GeoService has its own docs, so
+    the story starts in both places. CAPS is left out on purpose: see
+    caps-pipeline. A local setup is try-chap-with-demo-dhis2, and getting
+    Chap running with a DHIS2 to try or demonstrate it is
+    install-chap-with-dhis2, both in modeling.yaml.
+    Observed: two implementers who installed GeoService from the docs alone
+    and ran the DHIS2 import example handed over a list of roadblocks
+    (CLIM-1139 to CLIM-1144, September 2026).
+
+- id: caps-pipeline
+  reader: implementer
+  goal: >-
+    have CAPS fetch data through GeoService, trigger predictions in Chap and write
+    results back to DHIS2 on a schedule
+  status: planned
+  starts_at: []
+  jira: [CLIM-1134]
+  notes: >-
+    Split out of the install stories (install-next-to-existing-hmis and the
+    others) because the CAPS link is not ready yet.
+    CAPS is built by HISP Tanzania, so part of this path runs through docs we
+    do not own; our side has to point into them correctly.
+
+- id: covariate-from-ocs-to-modeling-app
+  reader: analyst
+  goal: >-
+    get a climate variable, for example rainfall, into DHIS2 so I can use it as
+    a covariate in the Modeling App
+  status: current
+  importance: primary
+  starts_at:
+    - url: https://open-geo-service.dhis2.org
+  done_when:
+    - the variable is a data element in DHIS2 with values for my org units
+    - the Modeling App lets me pick it as a covariate
+  notes: >-
+    The dependency behind this story: a covariate has to exist as a DHIS2
+    data element, set up through GeoService or CAPS, before the Modeling App can use
+    it. Probably the path most countries stumble on.
+
+- id: operator-upgrade-stack
+  reader: implementer
+  goal: >-
+    upgrade chap-core, the Modeling App, GeoService and the installed models
+    without losing data or models
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+    - url: https://open-geo-service.dhis2.org
+  done_when:
+    - >-
+      the docs say in which order to upgrade chap-core, the Modeling App and
+      GeoService, and which versions work together
+    - I made a backup before the upgrade and know how to go back if it fails
+    - >-
+      after the upgrade, existing evaluations, prediction setups and installed
+      models are still there
+    - >-
+      the Modeling App opens and a new evaluation runs to the end on the
+      upgraded stack
+    - I moved an installed model to a newer version by following the docs
+    - >-
+      the docs say what happens to existing evaluations and prediction setups
+      when a model is updated
+  notes: >-
+    "Keep it updated" used to be part of install-chap-with-dhis2 in
+    modeling.yaml. Observed: a country deployment crash-looped after an
+    upgrade from chap-core 2.1 to 2.3 and needed manual repair of the database
+    migrations (CLIM-1161, September 2026), and several country teams had
+    problems upgrading to 1.1.5 in February 2026. Seen for chap-core and the
+    Modeling App, not for GeoService. The chap-core docs cover backup, upgrade and
+    restore; GeoService covers upgrading and backups in its Instance guide,
+    which is why the story starts in both places. Moving a server to
+    chap-devops (`chap-devops init --adopt`) was its own story,
+    implementer-move-to-chap-devops. It is not required here: chap-devops is
+    not officially supported for production deployments yet. Moving a model
+    to a newer version came from implementer-install-update-models on
+    2026-12-11, when the rest of that story was merged into
+    install-chap-with-dhis2.
+
+- id: decision-maker-act-on-prediction
+  reader: decision-maker
+  goal: see this period's prediction for my area and decide whether to act on it
+  status: planned
+  need: observed
+  starts_at: []
+  notes: >-
+    Where this person works is open: the Modeling App, a dashboard, a bulletin
+    or the Early Warning app (CLIM-1619, and the "Reaching decision makers"
+    initiative on the roadmap). National or district level is also open. Not
+    the same as judging a model: this is one period's forecast. One form of
+    this reader is the district health officer, who needs to see which
+    districts are forecast to cross the agreed threshold and which pre-agreed
+    action tier applies, without reading probabilities. Observed: at the DHIS2
+    Climate & Health Academy 2026 countries asked for a signal tied to actions
+    and not for percentages, as reported in issue #4. This reader also wants
+    to be told through a channel they already use when a threshold is crossed
+    in their area, since someone who has to open an app will often find out
+    late; country requirement notes name DHIS2 messaging first and email
+    later (as reported in issue #9).
+
+- id: reviewer-review-alerts
+  reader: alert-reviewer
+  context: for example a surveillance officer
+  goal: >-
+    review the pending signals of a forecast for each organisation unit and
+    approve or decline them
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - >-
+      I opened a forecast in the Modeling App and saw its pending signals for
+      each organisation unit
+    - I approved or declined each signal
+    - >-
+      the docs say what approve and decline mean, and what happens to a
+      declined signal when the forecast is imported to DHIS2
+  jira: [CLIM-1750, CLIM-1402]
+  notes: >-
+    A person, not the model, decides which signals go out. Review was first
+    built in the Early Warning app (CLIM-1402) and then in the Modeling App
+    (CLIM-1750); which of the two this reader uses is open, and so is what the
+    reviewer can do besides approve and decline. In the Modeling App the review
+    is per organisation unit, and importing to DHIS2 ignores it today: a
+    declined signal is still imported, as the Learn page on signal review
+    says. Having only the approved ones written to DHIS2 was part of the idea
+    and is not built. Comes before decision-maker-act-on-prediction. Observed:
+    review in the Modeling App was asked for from a country implementation
+    (CLIM-1750). From issue #2.
+
+- id: visitor-see-forecast-in-demo
+  reader: prospective-user
+  context: a curious visitor from a ministry, a funder or a partner
+  goal: >-
+    open the hosted demo from the front page and see a forecast without
+    installing anything
+  status: current
+  need: observed
+  jira: [CLIM-1311]
+  notes: >-
+    The quickest way to understand Chap is to see a forecast. Unlike
+    try-chap-with-demo-dhis2, this reader does not want to try the workflow,
+    only to look. The front page has a button that opens the demo and signs in
+    in the background; nobody has clicked through from there to a forecast for
+    this story yet. A docs review of the front-page paths in November 2026
+    reported that the hosted demo opened on a login page with no
+    instructions. A person who presents Chap to an outside audience needs the
+    same thing: a demo that opens without an explained login and shows
+    something convincing within a few minutes of a talk. Observed: the team
+    has seen users who do this or want to. From issues #23 and #48.
+
+- id: adopter-judge-fit
+  reader: prospective-user
+  context: a prospective adopter
+  goal: >-
+    find out what Chap is for, where it is more and less useful, and whether it
+    fits our country, disease and data, before committing
+  status: current
+  need: observed
+  importance: primary
+  starts_at:
+    - url: https://chap.dhis2.org
+  done_when:
+    - the docs say what Chap is for and where it is less useful
+    - the docs say what data, which diseases and what staff Chap needs
+    - I can say whether Chap fits our country, disease and data
+  notes: >-
+    Adoption starts with someone judging whether Chap fits, often an
+    implementer explaining it to a ministry. Committing staff time to a
+    platform that does not fit the country's data or disease is costly, and
+    material that does not say where Chap helps less sets expectations wrong.
+    The site has pages about Chap and its motivation, but no page on what data,
+    diseases and staff it needs or where it does not help. An implementation
+    guide is being drafted. Observed: two respondents in the user survey of
+    September 2026, as reported in the issue; not re-checked against the
+    survey. From issues #20 and #21.
+
+- id: trainer-run-workshop
+  reader: trainer
+  goal: >-
+    run a course where every participant has a working setup and data, and
+    ends with an evaluated first model they can show
+  status: current
+  need: observed
+  starts_at:
+    - url: https://chap.dhis2.org
+  jira: [CLIM-526, CLIM-1371]
+  notes: >-
+    Capacity building is delivered through courses. Material from a workshop
+    and from the webinar series is in the docs, but it is not kept as one
+    maintained course a trainer can pick up (CLIM-526). Participants come with
+    their own data and a decision in mind, and want to go from that data to an
+    evaluated first model they can show stakeholders in the Modeling App; the
+    first-evaluation stories use example data and stop before that (workshop
+    notes, as reported in issue #18). Related to newcomer-first-eval and
+    evaluate-own-data-without-python. Observed: the team has run courses
+    like this before. From issue #19.
+
+- id: reviewer-send-bulletin
+  reader: alert-reviewer
+  goal: >-
+    send each organisation unit a bulletin with its own alerts and recommended
+    actions, after previewing it
+  status: planned
+  need: observed
+  jira: [CLIM-1406, CLIM-1407, CLIM-1408]
+  notes: >-
+    The weekly bulletin is how many programmes already communicate, and alerts
+    that stay inside an app do not reach the districts. Bulletins were worked
+    on for the Early Warning app (the Jira issues are closed, not done); where
+    this lives now is open. Follows reviewer-review-alerts. Observed: a
+    prediction section in the weekly bulletin was asked for on a country
+    visit, as reported in the issue. From issue #8.
+
+- id: data-manager-intervention-covariate
+  reader: data-manager
+  goal: get intervention data (spraying, nets) into DHIS2 so a model can use it
+  status: planned
+  need: observed
+  jira: [CLIM-1595]
+  notes: >-
+    A model cannot account for a campaign it never sees. Interventions as a
+    concept in Chap are not designed yet (CLIM-1595). Related to
+    covariate-from-ocs-to-modeling-app. Observed: one country's models missed
+    a spraying campaign that was recorded only in a spreadsheet, as reported
+    in the issue. From issue #28.
