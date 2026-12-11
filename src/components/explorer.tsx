@@ -14,11 +14,10 @@ import {
   Presentation,
   CaretLeft,
   CaretRight,
-  Code,
   ArrowSquareOut,
-  Info,
 } from "@phosphor-icons/react";
 import type { Catalog, Story, Reader } from "@/data/types";
+import { FilterMultiSelect } from "./filter-multiselect";
 import {
   domains,
   emptyFilters,
@@ -200,6 +199,35 @@ function StoryDetail({
   total: number;
 }) {
   const [copyStatus, setCopyStatus] = useState("Copy link");
+  useEffect(() => {
+    if (!present) return;
+    function navigate(event: KeyboardEvent) {
+      if (
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.defaultPrevented
+      )
+        return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable=true]"))
+        return;
+      if (event.key === "ArrowLeft" && position > 0) {
+        event.preventDefault();
+        onNavigate(-1);
+      } else if (
+        event.key === "ArrowRight" &&
+        position >= 0 &&
+        position < total - 1
+      ) {
+        event.preventDefault();
+        onNavigate(1);
+      }
+    }
+    window.addEventListener("keydown", navigate);
+    return () => window.removeEventListener("keydown", navigate);
+  }, [present, position, total, onNavigate]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -374,6 +402,11 @@ function StoryDetail({
           <Presentation size={21} />
         </button>
       </div>
+      {present && (
+        <p className="presentation-hint">
+          Use the ← and → keys to change stories. Esc closes presentation.
+        </p>
+      )}
       <div className="detail-footer">
         <span>
           Source {catalog.metadata.commit.slice(0, 7)} · {story.source.file}
@@ -407,7 +440,7 @@ function StoryDetail({
 export default function Explorer({ catalog }: { catalog: Catalog }) {
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [present, setPresent] = useState(false);
-  const [info, setInfo] = useState<"mcp" | "source" | null>(null);
+  const [info, setInfo] = useState<"source" | null>(null);
   const [mobileFilters, setMobileFilters] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const filterToggleRef = useRef<HTMLButtonElement>(null);
@@ -459,13 +492,16 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
     (story) => story.status === "current" && story.importance === "primary",
   ).length;
   const reviewActive =
-    filters.status === "current" && filters.importance === "primary";
+    filters.status.length === 1 &&
+    filters.status[0] === "current" &&
+    filters.importance.length === 1 &&
+    filters.importance[0] === "primary";
   const hasFilters = !!(
     filters.reader ||
     filters.domain ||
-    filters.status ||
-    filters.need ||
-    filters.importance ||
+    filters.status.length ||
+    filters.need.length ||
+    filters.importance.length ||
     filters.q
   );
   const selectedReader = readerMap[filters.reader];
@@ -513,12 +549,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           </a>
           <a href="https://chap-sandbox.dhis2.org/blocks/">Blocks</a>
         </nav>
-        <div className="header-actions">
-          <button className="button secondary" onClick={() => setInfo("mcp")}>
-            <Code size={18} />
-            MCP setup
-          </button>
-        </div>
       </header>
       <aside
         ref={sidebarRef}
@@ -550,8 +580,8 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
             onClick={() =>
               update({
                 ...emptyFilters,
-                status: "current",
-                importance: "primary",
+                status: ["current"],
+                importance: ["primary"],
               })
             }
           >
@@ -687,36 +717,21 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
             </label>
             <div className="select-filters">
               {(["status", "need", "importance"] as const).map((key) => (
-                <label key={key} className="select-wrap">
-                  <span className="field-label">
-                    {key[0].toUpperCase() + key.slice(1)}
-                  </span>
-                  <select
-                    aria-label={`Filter by ${key}`}
-                    value={filters[key]}
-                    onChange={(event) =>
-                      update({ [key]: event.target.value, story: "" })
-                    }
-                  >
-                    <option value="">
-                      {key === "status"
-                        ? "All statuses"
-                        : key === "need"
-                          ? "All needs"
-                          : "All importance levels"}
-                    </option>
-                    {(key === "status"
-                      ? ["current", "planned", "proposed"]
-                      : key === "need"
-                        ? ["observed", "plausible"]
-                        : ["primary", "secondary"]
-                    ).map((value) => (
-                      <option value={value} key={value}>
-                        {value[0].toUpperCase() + value.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <FilterMultiSelect
+                  key={key}
+                  label={key[0].toUpperCase() + key.slice(1)}
+                  selected={filters[key]}
+                  options={(key === "status"
+                    ? ["current", "planned", "proposed"]
+                    : key === "need"
+                      ? ["observed", "plausible"]
+                      : ["primary", "secondary"]
+                  ).map((value) => ({
+                    value,
+                    label: value[0].toUpperCase() + value.slice(1),
+                  }))}
+                  onChange={(values) => update({ [key]: values, story: "" })}
+                />
               ))}
             </div>
           </section>
@@ -874,7 +889,13 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
         </main>
       </div>
       {filters.story && !selected && (
-        <Modal label="Story not found" onClose={() => update({ story: "" })}>
+        <Modal
+          label="Story not found"
+          onClose={() => {
+            setPresent(false);
+            update({ story: "" });
+          }}
+        >
           <h2>Story not in this snapshot</h2>
           <p>
             This link may refer to a newer or removed story. Check the source
@@ -891,7 +912,10 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           catalog={catalog}
           present={present}
           setPresent={setPresent}
-          onClose={() => update({ story: "" })}
+          onClose={() => {
+            setPresent(false);
+            update({ story: "" });
+          }}
           onNavigate={(offset) => {
             const next =
               filtered[
@@ -953,42 +977,6 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
               <strong>Primary / secondary</strong> describes importance.
             </p>
           </div>
-        </Modal>
-      )}
-      {info === "mcp" && (
-        <Modal label="Connect an agent with MCP" onClose={() => setInfo(null)}>
-          <div className="modal-symbol">
-            <Code size={28} />
-          </div>
-          <h2>MCP connection</h2>
-          <p>
-            The companion MCP server lets an agent search stories, read
-            outcomes, browse readers, and prepare a new story.
-          </p>
-          <div className="mcp-tools">
-            <span>search_stories</span>
-            <span>get_story</span>
-            <span>list_readers</span>
-            <span>create_user_story</span>
-          </div>
-          <h3>Run from the app checkout</h3>
-          <pre>
-            <code>pnpm mcp</code>
-          </pre>
-          <p>
-            Connect this command as a local stdio MCP server in your client. See{" "}
-            <code>docs/mcp.md</code> in the explorer checkout for configuration.
-          </p>
-          <div className="scope-notice">
-            <Info size={20} />
-            <span>
-              Creating a story previews YAML first. Publishing requires explicit
-              write configuration and opens a GitHub pull request.
-            </span>
-          </div>
-          <p className="muted">
-            This prototype does not have a hosted MCP URL yet.
-          </p>
         </Modal>
       )}
     </div>

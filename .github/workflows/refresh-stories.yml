@@ -1,0 +1,132 @@
+name: Refresh story snapshot
+
+on:
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+
+# Enable deliberately in the hosted explorer repo; forks and local checkouts do nothing.
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-story-snapshot
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: vars.ENABLE_STORY_REFRESH == 'true' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.changes.outputs.changed == 'true' && steps.pending.outputs.already-proposed != 'true' }}
+      source_sha: ${{ steps.changes.outputs.source_sha }}
+      base_sha: ${{ steps.changes.outputs.base_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch and validate one upstream revision
+        run: pnpm sync
+      - name: Detect snapshot changes
+        id: changes
+        shell: bash
+        run: |
+          if git diff --quiet -- src/data/catalog.json; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const { metadata } = JSON.parse(readFileSync('src/data/catalog.json', 'utf8'));
+          if (!/^[a-f0-9]{40}$/.test(metadata.commit)) throw new Error('Invalid source SHA');
+          appendFileSync(process.env.GITHUB_OUTPUT, `source_sha=${metadata.commit}\n`);
+          JS
+          echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Avoid updating an open proposal for the same source revision
+        if: steps.changes.outputs.changed == 'true'
+        id: pending
+        uses: actions/github-script@v7
+        env:
+          SOURCE_SHA: ${{ steps.changes.outputs.source_sha }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data: pulls } = await github.rest.pulls.list({
+              owner, repo, state: 'open', base: context.payload.repository.default_branch,
+              head: `${owner}:automation/story-snapshot`, per_page: 1,
+            });
+            let alreadyProposed = false;
+            if (pulls.length) {
+              const { data } = await github.rest.repos.getContent({
+                owner, repo, ref: pulls[0].head.sha, path: 'src/data/catalog.json',
+              });
+              if (!Array.isArray(data) && data.type === 'file' && data.encoding === 'base64') {
+                const proposed = JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
+                alreadyProposed = proposed.metadata?.repository === 'dhis2-chap/user-stories'
+                  && proposed.metadata?.commit === process.env.SOURCE_SHA;
+              }
+            }
+            core.setOutput('already-proposed', alreadyProposed);
+            if (alreadyProposed) core.notice(`Source revision is already proposed in PR #${pulls[0].number}.`);
+      - name: Test, type-check and build the refreshed snapshot
+        if: steps.changes.outputs.changed == 'true' && steps.pending.outputs.already-proposed != 'true'
+        run: |
+          pnpm test
+          pnpm typecheck
+          pnpm build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /user-stories
+      - name: Pass only validated data to the proposal job
+        if: steps.changes.outputs.changed == 'true' && steps.pending.outputs.already-proposed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-story-snapshot
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            src/data/catalog.json
+            source-data/${{ steps.changes.outputs.source_sha }}/
+
+  propose:
+    needs: validate
+    if: needs.validate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.base_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-story-snapshot
+          path: .
+      # This job installs/runs no application dependencies and only commits data paths.
+      - name: Open or update the snapshot proposal
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          base: ${{ github.event.repository.default_branch }}
+          branch: automation/story-snapshot
+          add-paths: |
+            src/data/catalog.json
+            source-data/${{ needs.validate.outputs.source_sha }}/
+          commit-message: "Refresh user story snapshot"
+          title: "Refresh user story snapshot"
+          body: |
+            Refreshes the explorer snapshot from [dhis2-chap/user-stories](https://github.com/dhis2-chap/user-stories/commit/${{ needs.validate.outputs.source_sha }}).
+
+            YAML validation, tests, TypeScript and the Sandbox static build passed in the refresh workflow. This changes only the explorer's snapshot and source archive.
+
+            Review the story changes, approve pending CI runs if GitHub requests it, then merge and redeploy the explorer. This workflow does not deploy or edit the source repository.

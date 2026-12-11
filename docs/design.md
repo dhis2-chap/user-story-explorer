@@ -14,6 +14,14 @@ DHIS2 colour and spacing variables are imported directly from
 The full `@dhis2/ui` and `@dhis2/ui-icons` packages currently declare React 16/18
 peer support; this app retains React 19 and does not force incompatible peers.
 
+The multiselect follows the Modeling App's compact status-filter pattern:
+checkbox options, a removable single selection, a count for multiple selections
+and a clear action. Its sizes and colours follow DHIS2 UI; native checkbox
+semantics preserve keyboard support. The source is the
+[Blocks model selector](https://github.com/dhis2-chap/chap-blocks/blob/064e868911b1ce2655390c05196eb8091a09e043/packages/modeling/src/components/ModelExecutionForm/Sections/ModelSelector/ModelSelectionModal/ModelSelectionModal.tsx#L265)
+and [DHIS2 select documentation](https://developers.dhis2.org/docs/ui/components/select/).
+Blocks currently exports domain-specific selectors, not a generic multiselect.
+
 References inspected:
 
 - [Chap Blocks stylesheet](https://github.com/dhis2-chap/chap-blocks/blob/064e868911b1ce2655390c05196eb8091a09e043/apps/blocks-demo/src/style.css).

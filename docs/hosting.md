@@ -7,13 +7,8 @@ Keep the application in a separate repository, provisionally
 `https://chap-sandbox.dhis2.org/user-stories/`. Keep
 [`dhis2-chap/user-stories`](https://github.com/dhis2-chap/user-stories) as the
 canonical source of story YAML. The viewer consumes that data; it does not add
-an application dependency tree, framework configuration, or deployment files to
-the story repository.
-
-Start the companion MCP service locally over stdio. A shared, authenticated MCP
-endpoint can be added on Sandbox later without changing the static frontend's
-hosting model. The HTTP endpoint described below is a proposal, not a deployed
-service.
+an application dependency tree or framework configuration to the story
+repository. The source repository gets only a small push-notification workflow.
 
 ## Static frontend on Chap Sandbox
 
@@ -70,109 +65,28 @@ A static directory on the existing hostname does not require a new DNS record
 or application process. Everything deployed there is publicly readable, so the
 build should contain only the public story data and app assets.
 
-## Data freshness without modifying the source repository
+## Keeping the published snapshot current
 
-Fetch and validate the public YAML during the frontend's build, recording the
-source commit SHA and fetch time with the generated data. Display those values
-so a meeting participant can tell which story revision they are discussing.
-Fail the build on invalid YAML, duplicate IDs, or unsupported field values;
-keep serving the previous successful deployment.
+The [refresh process](refresh.md) resolves upstream main to one immutable SHA,
+fetches and validates all five YAML files, and proposes a snapshot update in the
+explorer repository. A push notification from `user-stories` triggers the refresh;
+a daily check catches missed notifications. Ordinary builds use the committed
+snapshot, so each app revision remains reproducible. Invalid source content
+leaves the previous snapshot intact.
 
-For the first hosted version, use manual deployment plus a scheduled refresh
-workflow in the **explorer** repository. This avoids adding a dispatch workflow
-to the story repository. A later repository webhook could trigger refreshes
-immediately if the team wants that integration. Do not imply that a bundled
-snapshot is live GitHub data.
+Merging the refresh PR runs the normal build. Once Sandbox deployment is wired,
+deploy that successful default-branch artifact. Until then deployment remains
+manual; neither a notification nor a data sync changes the public page by itself.
+The page displays its source commit and fetch date. Rebuild the page after a
+local sync.
 
-For MCP search, share the same schema validation and normalization logic with
-the viewer. Return source IDs and commit provenance with results. A search
-service may refresh more frequently than the website; its responses should say
-which revision they searched.
+The push trigger, daily refresh and deployment need hosted-repository setup;
+none are active merely by running this local prototype. See the exact activation
+steps and required credentials in [refresh.md](refresh.md).
 
-## Companion MCP: local first
+## Current status
 
-Stdio runs the server as a subprocess of the user's MCP client. It needs no
-public port, reverse proxy, hosted login, or shared service account. This is a
-useful first delivery for searching stories and preparing new ones. The MCP
-authorization specification treats stdio credentials as local environment
-configuration, separately from its HTTP authorization flow. See
-[MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization).
-
-Implemented behavior:
-
-- Search and read tools use the public repository, with a cache and an explicitly
-  labeled bundled snapshot when refreshing fails.
-- `create_user_story` defaults to returning a validated YAML preview and target
-  file path. Previewing does not write a local file or change GitHub.
-- Creation always validates against fresh upstream data and rejects an existing
-  story ID. It does not use the bundled fallback for proposals.
-- The preview includes a token valid for 15 minutes, bound to the proposed YAML,
-  target file and source commit. Show that exact preview to the user before
-  requesting publication.
-- Publication requires `createPullRequest=true`, the matching preview token,
-  unchanged main, `CHAP_STORIES_ALLOW_WRITES=true` and a scoped `GITHUB_TOKEN`.
-  It creates a proposal branch and pull request, leaving main unchanged.
-- The preview token is consumed before the first write. There are no automatic
-  retries. After a partial failure, inspect the reported branch before trying
-  again; the tool does not claim retry-safe or transactional publication.
-
-Tool documentation and the client distinguish preparing a preview from
-publishing it. GitHub authentication and repository permissions remain the
-authority for writes.
-Do not put a GitHub token in a `NEXT_PUBLIC_*` variable or static asset.
-
-## A shared MCP endpoint on Sandbox
-
-For clients that need a remote URL, propose:
-
-```text
-https://chap-sandbox.dhis2.org/user-stories-mcp/mcp
-```
-
-The static file server cannot run this endpoint. The public Sandbox guide
-supports a separate Docker Compose service with a Traefik route for
-[applications that need a server](https://github.com/dhis2-chap/chap-sandbox/blob/main/README.md#3-something-that-needs-a-server).
-That is a separate infrastructure change to coordinate with the host
-maintainers, after the service has been implemented and tested.
-
-Proposed service arrangement:
-
-```text
-Browser -> /user-stories/ -> exported HTML, CSS, JavaScript and story snapshot
-MCP client -> /user-stories-mcp/mcp -> MCP process -> public story repository
-                                                  -> authenticated GitHub writes
-```
-
-Give the MCP process its own container and explicit route. Preserve the request
-path expected by its HTTP adapter. Keep the frontend build independent so a
-service outage does not prevent browsing the last exported snapshot.
-
-Use Streamable HTTP through an SDK compatible with the intended clients.
-The published 2026-07-28 protocol accepts POST at one endpoint, returning JSON or
-a request-scoped SSE stream; it removed the older standing GET stream and
-protocol-level sessions. Do not assume a 2025-era SDK and every target client
-support the same revision. Validate request origins and ensure the proxy does
-not buffer SSE responses. See the [Streamable HTTP specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
-
-For remote creation, authenticate each caller and authorize each repository
-write. Prefer the MCP HTTP authorization flow for general client compatibility,
-with credentials scoped to the service. GitHub sign-in can participate in the
-identity flow, but GitHub API credentials are a separate downstream permission;
-an MCP login alone does not establish repository write access. Keep those
-credentials on the server, and have the service produce a branch or pull
-request rather than silently changing the default branch. See
-[MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization).
-
-Before making the service public, exercise it through the actual HTTPS route:
-tool discovery, search, an authorized create in a test repository, rejected
-unauthorized writes, duplicate retry handling, and reconnect or stream
-behavior for each supported client. Static frontend deployment success does
-not verify the MCP service.
-
-## Delivery boundaries
-
-The prototype and this recommendation do not provision a repository, add host
-keys, register an OAuth application, alter Sandbox infrastructure, or deploy a
-remote MCP service. The next hosting step is the static frontend setup above.
-The remote MCP phase follows once client targets and write semantics are
-settled and a reviewable service implementation exists.
+The frontend exports successfully under `/user-stories` and is served locally.
+No remote application repository, deployment key, Sandbox directory or published
+page has been provisioned by this prototype. The source repository needs only
+the small notification workflow described in [refresh.md](refresh.md).

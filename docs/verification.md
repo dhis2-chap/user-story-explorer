@@ -5,52 +5,37 @@ Verified locally on 11 December 2026 against public story commit
 
 ## Frontend
 
-- TypeScript check passed.
-- Next.js production static export passed at both the root path and the
-  `/user-stories` base path.
-- Served the actual exported output from a local directory under
-  `/user-stories/`; the query-based deep link and all eight referenced assets
-  returned HTTP 200.
-- Browser checked search with intersecting filters, docs-review preset (18
-  primary/current stories), reader-map drill-down, source and Jira links,
-  details, filtered previous/next navigation, presentation mode, Escape,
-  empty results, and restoring reader/selected-story state after reload.
-- Checked desktop, narrow-panel and phone layouts. At 390 px the document
-  width equalled the viewport width. Mobile filter selection dismisses the
-  expanded navigation and restores focus. No browser console errors were seen.
-- Reviewed core reader/need/status contrast and accessible card descriptions.
-  This is a focused accessibility check, not a full conformance audit.
+- TypeScript and the Next.js production static export under `/user-stories` pass.
+- The local preview serves the exported files under the proposed Sandbox path.
+- Browser checks cover search, intersecting multiselect filters, repeated-key
+  shared URLs and restoration after reload, reader map, source links, details,
+  and presentation navigation with Left/Right and Escape.
+- Compared Chap learning-material and Blocks pages and committed stylesheets.
+  The explorer uses the Chap mark, Inter typography and DHIS2 design tokens.
+- Checked desktop, narrow-panel and 390 px phone layouts. Dropdown menus remain
+  within the viewport; mobile navigation closes after a selection and restores
+  focus. Keyboard checks cover checkbox selection, Arrow keys and Escape.
+- Focused accessibility checks cover labels, table semantics, focus visibility,
+  keyboard navigation and the skip link. This is not a full conformance audit.
 
-## Chap styling update
+## Data and refresh
 
-- Compared the live Chap learning-material and Blocks pages and their committed
-  stylesheets, then reused the Chap mark, header, palette and Inter typography.
-- Switched the story list to a labelled table with stacked rows on phones.
-  DHIS2 colour and spacing tokens come from `@dhis2/ui-constants`.
-- Rechecked search, story details, presentation, reader map and the 18-story docs-review scope.
-  Checked the updated layout at 1440 px and 390 px; the phone layout had no
-  document overflow, and selecting a mobile filter closed the navigation and
-  returned focus to its toggle.
-- TypeScript and the production export under `/user-stories` passed again.
-
-## Data and MCP
-
-- Unit and integration tests cover schema constraints, duplicate IDs/readers,
-  coherent commit provenance, query/filter round trips, docs-review scope,
-  MCP search, source fallback, preview validation, write opt-in, expired or
-  mismatched previews, changed-source rejection, conflict stopping, and empty
-  or flow-style YAML domains.
-- A real stdio client negotiated the protocol and discovered the four tools.
-- A live public-GitHub search for `bulletin` returned two stories. A live
-  create-story request returned a validated YAML preview with writes disabled.
-- GitHub write tests use mocked responses. No real branch, pull request,
-  story edit or credential configuration was created.
+- Unit tests cover schema constraints, duplicate IDs/readers, coherent source
+  provenance, filter intersections, legacy/shared URLs and docs-review scope.
+- Sync tests cover read-only freshness checks, unchanged-revision no-ops,
+  fetching all YAML at one SHA, atomic publication, failed validation preserving
+  the prior snapshot, and revisiting an archived revision.
+- A live upstream check confirmed the bundled SHA matches `user-stories/main`.
+- Both refresh workflows pass actionlint. A mocked dispatch verifies target
+  repository and default-branch handling; no real cross-repository dispatch ran.
 
 ## Boundaries
 
-- No remote repository or Sandbox deployment has been provisioned.
-- The MCP is local stdio; a shared authenticated HTTP service is documented
-  as a future deployment, not implemented or verified.
-- The viewer uses its explicit bundled snapshot and does not automatically
-  follow every upstream edit. Run `pnpm sync` and rebuild to refresh it.
-- The original `user-stories` checkout stayed clean at its existing commit.
+- No remote application repository or Sandbox deployment has been provisioned.
+- The push trigger and daily fallback are prepared locally. They require the
+  repository variable, scoped dispatch token and refresh enable flag documented
+  in [refresh.md](refresh.md).
+- A refresh creates a validated snapshot proposal; merge/build/deployment still
+  precede any change to a published page.
+- The original story YAML is unchanged. Its only addition is a small notification
+  workflow for relevant pushes to main.

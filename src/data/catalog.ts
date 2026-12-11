@@ -89,7 +89,7 @@ function sourceLocation(metadata: CatalogMetadata, file: string, line: number): 
   };
 }
 
-/** Validate a serialized catalog, including references and provenance. Shared by the app and MCP. */
+/** Validate a serialized catalog, including references and provenance. Used by the viewer and synchronization script. */
 export function parseCatalog(input: unknown): Catalog {
   const catalog = catalogSchema.parse(input);
   const readers = new Set<string>();

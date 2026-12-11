@@ -1,0 +1,59 @@
+name: Request story explorer refresh
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - readers.yaml
+      - modeling.yaml
+      - modeling-app.yaml
+      - climate-data.yaml
+      - cross-domain.yaml
+  workflow_dispatch:
+
+# Cross-repository dispatch uses a separately scoped credential below.
+permissions: {}
+
+concurrency:
+  group: request-story-explorer-refresh
+  cancel-in-progress: false
+
+jobs:
+  request-refresh:
+    if: github.ref == 'refs/heads/main' && github.event.deleted != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check refresh configuration
+        id: config
+        env:
+          TARGET_REPOSITORY: ${{ vars.STORY_EXPLORER_REPOSITORY }}
+          DISPATCH_TOKEN: ${{ secrets.STORY_EXPLORER_DISPATCH_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync } from 'node:fs';
+          const target = process.env.TARGET_REPOSITORY;
+          if (!target || !process.env.DISPATCH_TOKEN) {
+            console.log('::notice::Explorer refresh is not configured. Set STORY_EXPLORER_REPOSITORY and STORY_EXPLORER_DISPATCH_TOKEN to enable it.');
+            appendFileSync(process.env.GITHUB_OUTPUT, 'configured=false\n');
+          } else {
+            if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(target)) {
+              throw new Error('STORY_EXPLORER_REPOSITORY must be owner/repository');
+            }
+            appendFileSync(process.env.GITHUB_OUTPUT, 'configured=true\n');
+          }
+          JS
+      # No checkout or execution of source-repository code is needed.
+      - name: Dispatch the explorer refresh workflow
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/github-script@v7
+        env:
+          TARGET_REPOSITORY: ${{ vars.STORY_EXPLORER_REPOSITORY }}
+        with:
+          github-token: ${{ secrets.STORY_EXPLORER_DISPATCH_TOKEN }}
+          script: |
+            const [owner, repo] = process.env.TARGET_REPOSITORY.split('/');
+            const { data: target } = await github.rest.repos.get({ owner, repo });
+            await github.rest.actions.createWorkflowDispatch({
+              owner, repo, workflow_id: 'refresh-stories.yml', ref: target.default_branch,
+            });
+            core.notice(`Requested a story snapshot refresh in ${owner}/${repo}. Review that workflow for its result.`);
