@@ -32,6 +32,21 @@ The current/planned/proposed labels describe intent, not verified software
 availability. Plausible needs are assumptions. Outcomes are success criteria,
 not a checklist of completed work.
 
+## Edit stories locally
+
+```sh
+git clone https://github.com/dhis2-chap/user-stories ../user-stories
+pnpm editor                    # or: pnpm editor path/to/user-stories
+```
+
+Open http://127.0.0.1:3043. The explorer reads the YAML in your checkout on every
+load, and each story gets an **Edit story** button; **New story** adds one. Saving
+writes the story to its YAML file and rewrites only that story, in the same style
+as upstream `editor.py`. Comments and every other story stay byte for byte as they
+were. Commit and push the change with git as usual. Saves that the upstream rules
+would refuse are refused, with the reason, before anything is written. See
+[local editing](docs/local-editing.md).
+
 ## Refresh data
 
 ```sh
@@ -66,7 +81,8 @@ and dialogs cover the current interactions. It has no database or tRPC service.
 The story repository remains minimal and canonical; this application owns its
 dependencies, UI, data adapters and deployment. A separate repo has its own
 maintenance cost, but avoids coupling content changes to a framework release.
-The existing HTML editor can remain where it is.
+Upstream `editor.py` remains the editor in the story repository; `pnpm editor`
+writes the same YAML from this interface.
 
 ## Build and verify
 

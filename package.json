@@ -12,7 +12,8 @@
     "build": "next build",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "sync": "tsx scripts/sync-stories.ts"
+    "sync": "tsx scripts/sync-stories.ts",
+    "editor": "tsx scripts/editor.ts"
   },
   "dependencies": {
     "@dhis2/ui-constants": "^10.23.0",

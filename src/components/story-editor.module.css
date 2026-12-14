@@ -1,0 +1,219 @@
+/* The local story editor. Controls follow DHIS2 UI input sizes and colours,
+   like the filter multiselect. */
+.form {
+  display: grid;
+  gap: 20px;
+}
+.form h2 {
+  margin-bottom: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.form input,
+.form select,
+.form textarea {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--colors-grey500, #a0adba);
+  border-radius: 3px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.form textarea {
+  resize: vertical;
+}
+.form input:hover,
+.form select:hover,
+.form textarea:hover {
+  border-color: var(--colors-grey700, #6c7787);
+}
+.form input:focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible {
+  outline: 2px solid var(--colors-blue600, #147cd7);
+  outline-offset: -1px;
+}
+.form input[readonly] {
+  background: var(--colors-grey100, #f8f9fa);
+  color: var(--muted);
+}
+.form input:disabled {
+  background: var(--colors-grey100, #f8f9fa);
+  opacity: 0.6;
+}
+.form [aria-invalid="true"] {
+  border-color: var(--colors-red600, #d32f2f);
+}
+.mono {
+  font-family:
+    ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important;
+  font-size: 13px !important;
+}
+.prefixed {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.prefixed > span {
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.help {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.form p.help {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fieldErrors {
+  display: flex;
+  flex-direction: column;
+  margin-top: 5px;
+  color: var(--colors-red700, #b71c1c);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.choice,
+.list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.segments {
+  display: flex;
+}
+.segments label {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 7px 10px;
+  border: 1px solid var(--colors-grey500, #a0adba);
+  background: white;
+  font-size: 14px;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+.segments label + label {
+  border-left-width: 0;
+}
+.segments label:first-child {
+  border-radius: 3px 0 0 3px;
+}
+.segments label:last-child {
+  border-radius: 0 3px 3px 0;
+}
+.segments label:hover {
+  background: var(--colors-grey100, #f8f9fa);
+}
+.segments label.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+.segments label.selected + label {
+  border-left-width: 1px;
+  border-left-color: var(--accent);
+}
+.segments label + label.selected {
+  margin-left: -1px;
+  border-left-width: 1px;
+}
+.segments label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  position: relative;
+}
+.segments input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.note {
+  margin: -8px 0 0 !important;
+  padding: 8px 12px;
+  border-left: 3px solid #dbc791;
+  background: var(--warn-soft);
+  color: var(--warn) !important;
+  font-size: 13px !important;
+}
+.list {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.item :global(.outcome-number) {
+  margin-top: 8px;
+}
+.item input,
+.item textarea {
+  flex: 1;
+}
+.itemActions {
+  display: flex;
+  gap: 2px;
+  padding-top: 2px;
+}
+.problems {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #e6b3b3;
+  border-radius: 3px;
+  background: #fdf2f2;
+  color: var(--colors-red800, #8e1c1c);
+  font-size: 14px;
+}
+.problems:focus {
+  outline: 2px solid var(--colors-red600, #d32f2f);
+  outline-offset: 2px;
+}
+.problems ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.danger {
+  margin-left: auto;
+  color: var(--colors-red700, #b71c1c) !important;
+}
+.danger:hover {
+  border-color: var(--colors-red600, #d32f2f) !important;
+  background: #fdf2f2 !important;
+}
+.form p.footer {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}

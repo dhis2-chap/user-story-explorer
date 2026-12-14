@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import {
   BookOpen,
   SquaresFour,
@@ -15,9 +17,12 @@ import {
   CaretLeft,
   CaretRight,
   ArrowSquareOut,
+  PencilSimple,
+  Plus,
 } from "@phosphor-icons/react";
-import type { Catalog, Story, Reader } from "@/data/types";
+import type { Catalog, Domain, Story, Reader } from "@/data/types";
 import { FilterMultiSelect } from "./filter-multiselect";
+import { Modal } from "./modal";
 import {
   domains,
   emptyFilters,
@@ -26,6 +31,17 @@ import {
   readFilters,
   type Filters,
 } from "@/lib/explorer";
+
+// Only `pnpm editor` includes the editor; next.config.ts sets LOCAL_EDITING.
+const StoryEditor = process.env.LOCAL_EDITING
+  ? dynamic(() => import("./story-editor"), { ssr: false })
+  : () => null;
+
+/** Set by `pnpm editor`: the checkout being edited and its files with uncommitted changes. */
+export interface LocalEditing {
+  dir: string;
+  changed: string[];
+}
 
 const repo = "https://github.com/dhis2-chap/user-stories";
 const statusHelp = {
@@ -58,50 +74,6 @@ function Badge({ value }: { value: string }) {
     >
       {value}
     </span>
-  );
-}
-
-function Modal({
-  children,
-  label,
-  onClose,
-  wide = false,
-}: {
-  children: React.ReactNode;
-  label: string;
-  onClose: () => void;
-  wide?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-label={label}
-      className={wide ? "modal wide" : "modal"}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div className="modal-content">
-        <button
-          className="icon-button close"
-          aria-label="Close dialog"
-          onClick={onClose}
-        >
-          <X size={21} />
-        </button>
-        {children}
-      </div>
-    </dialog>
   );
 }
 
@@ -187,6 +159,7 @@ function StoryDetail({
   onNavigate,
   position,
   total,
+  onEdit,
 }: {
   story: Story;
   reader: Reader;
@@ -197,6 +170,8 @@ function StoryDetail({
   onNavigate: (offset: number) => void;
   position: number;
   total: number;
+  /** Set when editing local files. */
+  onEdit?: () => void;
 }) {
   const [copyStatus, setCopyStatus] = useState("Copy link");
   useEffect(() => {
@@ -372,23 +347,32 @@ function StoryDetail({
         </>
       )}
       <div className="detail-actions">
-        <a
-          href={story.source.url}
-          target="_blank"
-          rel="noreferrer"
-          className="button secondary"
-        >
-          <GithubLogo size={18} />
-          View YAML
-        </a>
-        <a
-          href={`${repo}/edit/main/${story.source.file}`}
-          target="_blank"
-          rel="noreferrer"
-          className="button secondary"
-        >
-          Edit on GitHub
-        </a>
+        {onEdit ? (
+          <button className="button primary" onClick={onEdit}>
+            <PencilSimple size={18} />
+            Edit story
+          </button>
+        ) : (
+          <>
+            <a
+              href={story.source.url}
+              target="_blank"
+              rel="noreferrer"
+              className="button secondary"
+            >
+              <GithubLogo size={18} />
+              View YAML
+            </a>
+            <a
+              href={`${repo}/edit/main/${story.source.file}`}
+              target="_blank"
+              rel="noreferrer"
+              className="button secondary"
+            >
+              Edit on GitHub
+            </a>
+          </>
+        )}
         <button className="button secondary" onClick={copy}>
           <LinkSimple size={17} />
           {copyStatus}
@@ -409,7 +393,9 @@ function StoryDetail({
       )}
       <div className="detail-footer">
         <span>
-          Source {catalog.metadata.commit.slice(0, 7)} · {story.source.file}
+          {onEdit
+            ? `Local file ${story.source.file}:${story.source.line}`
+            : `Source ${catalog.metadata.commit.slice(0, 7)} · ${story.source.file}`}
         </span>
         <div>
           <button
@@ -437,8 +423,18 @@ function StoryDetail({
   );
 }
 
-export default function Explorer({ catalog }: { catalog: Catalog }) {
+export default function Explorer({
+  catalog,
+  local,
+}: {
+  catalog: Catalog;
+  local?: LocalEditing;
+}) {
+  const router = useRouter();
   const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [editing, setEditing] = useState<{ story?: Story } | null>(null);
+  const [notice, setNotice] = useState("");
+  const [opening, setOpening] = useState("");
   const [present, setPresent] = useState(false);
   const [info, setInfo] = useState<"source" | null>(null);
   const [mobileFilters, setMobileFilters] = useState(false);
@@ -457,6 +453,18 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
+  useEffect(() => {
+    if (!local) return;
+    // Pick up changes made to the files outside the page, for example in a text editor.
+    const refresh = () => router.refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [local, router]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   useEffect(() => {
     if (!mobileFilters) return;
     sidebarRef.current?.querySelector<HTMLButtonElement>(".nav-item")?.focus();
@@ -488,6 +496,12 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
   }
   const filtered = filterStories(catalog.stories, filters, names);
   const selected = catalog.stories.find((story) => story.id === filters.story);
+  // A story just saved opens once the refreshed files contain it.
+  const waiting = !!opening && opening === filters.story && !selected;
+  useEffect(() => {
+    if (opening && catalog.stories.some((story) => story.id === opening))
+      setOpening("");
+  }, [opening, catalog]);
   const reviewCount = catalog.stories.filter(
     (story) => story.status === "current" && story.importance === "primary",
   ).length;
@@ -543,6 +557,22 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           </a>
           <span className="app-title">User stories</span>
         </div>
+        {local && (
+          <div className="local-badge" title={local.dir}>
+            <PencilSimple size={16} />
+            <span>
+              Editing local files
+              <small>
+                {local.dir.split("/").slice(-2).join("/")}
+                {local.changed.length > 0 &&
+                  ` · ${local.changed.length} changed: ${local.changed.join(", ")}`}
+              </small>
+            </span>
+          </div>
+        )}
+        <span className="local-notice" role="status">
+          {notice}
+        </span>
       </header>
       <aside
         ref={sidebarRef}
@@ -648,6 +678,15 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
               </p>
             </div>
             <div className="page-actions">
+              {local && (
+                <button
+                  className="button secondary"
+                  onClick={() => setEditing({})}
+                >
+                  <Plus size={16} />
+                  New story
+                </button>
+              )}
               <button className="button secondary" onClick={share}>
                 <LinkSimple size={16} />
                 {shareStatus}
@@ -876,13 +915,14 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
               capabilities.
             </span>
             <button onClick={() => setInfo("source")}>
-              Source snapshot {catalog.metadata.commit.slice(0, 7)}
+              {local ? "Local files at " : "Source snapshot "}
+              {catalog.metadata.commit.slice(0, 7)}
               <ArrowSquareOut size={13} />
             </button>
           </footer>
         </main>
       </div>
-      {filters.story && !selected && (
+      {filters.story && !selected && !waiting && (
         <Modal
           label="Story not found"
           onClose={() => {
@@ -890,15 +930,20 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
             update({ story: "" });
           }}
         >
-          <h2>Story not in this snapshot</h2>
+          <h2>
+            {local
+              ? "Story not in the local files"
+              : "Story not in this snapshot"}
+          </h2>
           <p>
-            This link may refer to a newer or removed story. Check the source
-            repository.
+            {local
+              ? "It may have been deleted or moved. Check the YAML files."
+              : "This link may refer to a newer or removed story. Check the source repository."}
           </p>
           <a href={repo}>Open user-stories repository</a>
         </Modal>
       )}
-      {selected && (
+      {selected && !editing && (
         <StoryDetail
           key={selected.id}
           story={selected}
@@ -919,6 +964,43 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
           }}
           position={filtered.findIndex((story) => story.id === selected.id)}
           total={filtered.length}
+          onEdit={
+            local
+              ? () => {
+                  setPresent(false);
+                  setEditing({ story: selected });
+                }
+              : undefined
+          }
+        />
+      )}
+      {local && editing && (
+        <StoryEditor
+          key={editing.story?.id ?? "new"}
+          story={editing.story}
+          readers={catalog.readers}
+          defaults={{
+            reader: filters.reader,
+            domain: (filters.domain in domains
+              ? filters.domain
+              : "modeling") as Domain,
+          }}
+          primaryCount={
+            catalog.stories.filter(
+              (story) =>
+                story.importance === "primary" &&
+                story.id !== editing.story?.id,
+            ).length
+          }
+          dir={local.dir}
+          onClose={() => setEditing(null)}
+          onSaved={(id, message) => {
+            setEditing(null);
+            setNotice(message);
+            if (id) setOpening(id);
+            update({ story: id ?? "" });
+            router.refresh();
+          }}
         />
       )}
       {info === "source" && (
@@ -954,8 +1036,9 @@ export default function Explorer({ catalog }: { catalog: Catalog }) {
             </dd>
           </dl>
           <p className="muted">
-            Changes appear after the next data sync and build. “Edit on GitHub”
-            opens the original file using your GitHub access.
+            {local
+              ? `These stories are read from ${local.dir} on every load. Saving a story writes to its YAML file there; commit and push with git as usual.`
+              : "Changes appear after the next data sync and build. “Edit on GitHub” opens the original file using your GitHub access."}
           </p>
           <div className="reading-guide">
             <h3>How to read the labels</h3>
